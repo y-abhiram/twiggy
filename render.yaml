@@ -1,0 +1,47 @@
+databases:
+  - name: twiggy-db
+    databaseName: twiggy
+    user: twiggy
+    plan: basic-256mb
+services:
+  - type: web
+    name: twiggy-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    dockerCommand: sh -c 'alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000'
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: twiggy-db, property: connectionString}
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+  - type: worker
+    name: twiggy-simulator
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    dockerCommand: python -m app.worker
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: twiggy-db, property: connectionString}
+      - key: JWT_SECRET
+        fromService: {name: twiggy-api, type: web, envVarKey: JWT_SECRET}
+      - key: ENVIRONMENT
+        value: production

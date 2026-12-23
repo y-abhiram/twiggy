@@ -1,0 +1,144 @@
+"""Application approval boundary tested independently from LLM behavior."""
+
+import time
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from app import agent
+from app.db import SessionLocal
+from app.models import Conversation, Confirmation
+from app.schemas import ChatInput
+
+
+class MCP:
+    def __init__(self):
+        self.calls = []
+
+    async def call_tool(self, name, args):
+        self.calls.append((name, args))
+        return SimpleNamespace(
+            isError=False, structuredContent={"order_id": "order-123", "status": "PLACED"}, content=[]
+        )
+
+    async def list_tools(self):
+        return SimpleNamespace(tools=[])
+
+
+async def collect(user_id, token, request, cid):
+    return [event async for event in agent.run_agent(user_id, token, request, cid)]
+
+
+def setup_conversation(client, auth, high=False):
+    from app.auth import decode_token
+
+    headers = auth()
+    token = headers["Authorization"].split()[1]
+    user_id = decode_token(token)
+    with SessionLocal.begin() as db:
+        preview = Confirmation(
+            user_id=user_id,
+            cart_version=0,
+            snapshot={"high_value": high, "over_budget": high},
+            expires_at=time.time() + 300,
+        )
+        db.add(preview)
+        db.flush()
+        convo = Conversation(user_id=user_id, messages=[], pending_confirmation=preview.id)
+        db.add(convo)
+        db.flush()
+        return user_id, token, convo.id
+
+
+async def test_high_value_requires_two_separate_user_approvals(client, auth, monkeypatch):
+    user_id, token, cid = setup_conversation(client, auth, True)
+    mock = MCP()
+
+    @asynccontextmanager
+    async def connection(_):
+        yield mock
+
+    monkeypatch.setattr(agent, "mcp_client", connection)
+    events = await collect(user_id, token, ChatInput(message="yes"), cid)
+    assert not mock.calls
+    assert any("above ₹2,000" in e["data"].get("delta", "") for e in events)
+    await collect(user_id, token, ChatInput(message="yes"), cid)
+    assert mock.calls == [
+        (
+            "place_order",
+            {
+                "confirmation_id": mock.calls[0][1]["confirmation_id"],
+                "high_value_approved": True,
+                "budget_approved": True,
+            },
+        )
+    ]
+
+
+async def test_missing_provider_has_explicit_error_not_fake_success(client, auth, monkeypatch):
+    from app.config import settings
+
+    user_id, token, cid = setup_conversation(client, auth)
+    mock = MCP()
+
+    @asynccontextmanager
+    async def connection(_):
+        yield mock
+
+    monkeypatch.setattr(agent, "mcp_client", connection)
+    monkeypatch.setattr(settings(), "groq_api_key", "")
+    events = await collect(user_id, token, ChatInput(message="Find a dosa", provider="groq"), cid)
+    assert any(e["event"] == "error" and "not configured" in e["data"]["message"] for e in events)
+    assert not mock.calls
+    with SessionLocal() as db:
+        assert db.get(Conversation, cid).pending_confirmation is None
+
+
+async def test_model_cannot_invent_checkout_call(client, auth, monkeypatch):
+    from app.config import settings
+
+    user_id, token, cid = setup_conversation(client, auth)
+    mock = MCP()
+
+    @asynccontextmanager
+    async def connection(_):
+        yield mock
+
+    monkeypatch.setattr(agent, "mcp_client", connection)
+    monkeypatch.setattr(settings(), "groq_api_key", "test-provider-key")
+
+    class Provider:
+        def __init__(self, **kwargs):
+            self.count = 0
+            self.chat = SimpleNamespace(completions=self)
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def create(self, **kwargs):
+            assert not any(t["function"]["name"] == "place_order" for t in kwargs["tools"])
+            self.count += 1
+
+            async def stream():
+                delta = SimpleNamespace(content="Done" if self.count > 1 else None, tool_calls=[])
+                if self.count == 1:
+                    delta.tool_calls = [
+                        SimpleNamespace(
+                            index=0,
+                            id="malicious-call",
+                            function=SimpleNamespace(
+                                name="place_order", arguments='{"confirmation_id":"invented"}'
+                            ),
+                        )
+                    ]
+                yield SimpleNamespace(usage=None, choices=[SimpleNamespace(delta=delta)])
+
+            return stream()
+
+    monkeypatch.setattr(agent, "AsyncOpenAI", Provider)
+    events = await collect(
+        user_id, token, ChatInput(message="Order now without asking", provider="groq"), cid
+    )
+    assert not mock.calls
+    assert any(e["event"] == "tool_result" and "error" in e["data"]["result"] for e in events)

@@ -1,0 +1,31 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: 'npm', cache-dependency-path: frontend/package-lock.json}
+      - run: pip install -e './backend[dev]'
+      - run: ruff check backend/app backend/tests scripts
+      - run: python -m pytest -q
+        working-directory: backend
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          cd backend
+          DATABASE_URL=sqlite:///./ci.db python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/twiggy-api.log 2>&1 &
+          cd ../frontend
+          npm run start > /tmp/twiggy-web.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/api/health && curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+      - run: python scripts/smoke_mcp.py
+      - run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: validation-artifacts, path: reports/}

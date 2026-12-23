@@ -1,0 +1,8 @@
+{
+  "status": "blocked",
+  "provider": "groq",
+  "model": "llama-3.3-70b-versatile",
+  "requested_cases": 40,
+  "completed_cases": 0,
+  "reason": "Add GROQ_API_KEY to .env and restart the API. No live LLM results were fabricated."
+}

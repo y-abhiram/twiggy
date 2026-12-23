@@ -1,0 +1,59 @@
+from pathlib import Path
+from functools import lru_cache
+from typing import Literal
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_ignore_empty=True)
+    database_url: str = "sqlite:///./twiggy.db"
+    jwt_secret: str = "development-only-change-this-secret-32-chars"
+    environment: str = "development"
+    cors_origins: list[str] = ["http://localhost:3000"]
+    public_api_url: str = "http://localhost:8000"
+    mcp_internal_url: str = "http://127.0.0.1:8000/mcp"
+    eval_enabled: bool = True
+    order_step_seconds: int = Field(default=20, ge=1)
+    confirmation_seconds: int = Field(default=300, ge=1)
+    llm_provider: Literal["groq", "gemini", "openai"] = "groq"
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4.1-mini"
+    llm_input_price_per_million: float | None = None
+    llm_output_price_per_million: float | None = None
+
+    groq_input_price_per_million: float | None = None
+    groq_output_price_per_million: float | None = None
+    gemini_input_price_per_million: float | None = None
+    gemini_output_price_per_million: float | None = None
+    openai_input_price_per_million: float | None = None
+    openai_output_price_per_million: float | None = None
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def postgres_driver(cls, value):
+        for prefix in ("postgres://", "postgresql://"):
+            if isinstance(value, str) and value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix) :]
+        return value
+
+    def check(self):
+        if self.environment == "production" and (
+            "development" in self.jwt_secret
+            or self.jwt_secret.startswith("replace-")
+            or len(self.jwt_secret) < 32
+        ):
+            raise RuntimeError("Set a random JWT_SECRET of at least 32 characters for production")
+
+
+@lru_cache
+def settings():
+    value = Settings()
+    value.check()
+    return value
