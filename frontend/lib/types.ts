@@ -214,3 +214,56 @@ export const STATUS: Record<string, { title: string; detail: string }> = {
     detail: "This order has been cancelled. You haven’t been charged.",
   },
 };
+
+export interface ContextSuggestions {
+  period: string;
+  timezone: string;
+  city: string;
+  headline: string;
+  weather_status: "off" | "available" | "unavailable";
+  weather: {
+    temperature_c: number;
+    code: number;
+    label: string;
+    observed_at: string;
+    city: string;
+    source: string;
+    source_url: string;
+  } | null;
+  items: (Dish & { reason: string })[];
+}
+export interface SharedGroup {
+  id: string;
+  name: string;
+  owner_id: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  city: string;
+  status: "OPEN" | "LOCKED" | "CLOSED" | "ORDERED";
+  order_status: string | null;
+  order_id: string | null;
+  invite_token: string | null;
+  invite_expires_at: number;
+  members: { user_id: string; name: string; is_host: boolean }[];
+  items: {
+    dish_id: string;
+    contributor_id: string;
+    contributor: string;
+    name: string;
+    quantity: number;
+    unit_price: number;
+    line_total: number;
+    blocked_reason: string | null;
+    can_edit: boolean;
+    can_remove: boolean;
+  }[];
+  total: number;
+  can_prepare: boolean;
+  safety_note: string;
+}
+export interface GroupInvitation {
+  name: string;
+  restaurant_name: string;
+  city: string;
+  member_count: number;
+}

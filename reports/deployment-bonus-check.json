@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-27T10:33:25.731769+00:00",
+  "api_url": "http://localhost:8001",
+  "web_url": "http://localhost:3001",
+  "all_passed": true,
+  "llm_requests": 0,
+  "checks": [
+    {
+      "name": "api_database_health",
+      "passed": true
+    },
+    {
+      "name": "browser_cors_preflight",
+      "passed": true
+    },
+    {
+      "name": "fresh_eval_users_all_diets_and_bearer_auth",
+      "passed": true
+    },
+    {
+      "name": "frontend_assets_and_compiled_api_origin",
+      "passed": true
+    },
+    {
+      "name": "production_image_optimization",
+      "passed": true
+    },
+    {
+      "name": "eight_typed_mcp_tools_full_order_flow_and_isolation",
+      "passed": true
+    }
+  ]
+}

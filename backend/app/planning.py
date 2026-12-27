@@ -10,6 +10,7 @@ import re
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from .config import ROOT
+from .language import normalize_hinglish
 from .schemas import Diet, normalize_allergen, ALLERGENS
 
 Action = Literal[
@@ -125,7 +126,9 @@ menu they fits fit default diet preference preferences still check hungry eat ha
 
 
 def local_plan(message: str, has_cart: bool = False) -> FoodPlan | None:
-    text = message.strip().casefold()
+    text = normalize_hinglish(message)
+    if any(ch.isalpha() and not ch.isascii() for ch in text):
+        return None
     tokens = set(words(text))
     if re.fullmatch(r"(?:hi|hello|hey|help|what can you do)[!.?\s]*", text):
         return FoodPlan(action="help")

@@ -247,6 +247,10 @@ def menu(db, user_id, restaurant_id, safe_only=True, max_price=None, max_eta=Non
 
 
 def cart(db, user_id, validate=False):
+    if validate:
+        from . import groups
+
+        groups.validate_locked_cart(db, user_id)
     user = user_for(db, user_id)
     lines = []
     for item, d, r in db.execute(
@@ -289,7 +293,11 @@ def cart(db, user_id, validate=False):
 
 
 def change_cart(db, user_id, dish_id, quantity=1, operation="add", replace_dish_id=None):
+    from . import groups
+
     user = user_for(db, user_id, lock=True)
+    if groups.active_cart_group(db, user_id):
+        raise CommerceError("GROUP_CART_LOCKED", "Reopen the shared cart before changing its checkout items")
     if quantity < 0 or quantity > 100:
         raise CommerceError("INVALID_QUANTITY", "Quantity must be between 0 and 100", 422)
     item = db.scalar(select(CartItem).where(CartItem.user_id == user_id, CartItem.dish_id == dish_id))
@@ -336,6 +344,9 @@ def change_cart(db, user_id, dish_id, quantity=1, operation="add", replace_dish_
 
 
 def preview(db, user_id):
+    from . import groups
+
+    groups.lock_cart_users(db, user_id)
     user = user_for(db, user_id, lock=True)
     snapshot = cart(db, user_id, validate=True)
     if not snapshot.items:
@@ -343,6 +354,9 @@ def preview(db, user_id):
     confirmation = Confirmation(
         user_id=user_id,
         cart_version=user.cart_version,
+        group_id=(
+            groups.active_cart_group(db, user_id).id if groups.active_cart_group(db, user_id) else None
+        ),
         snapshot=snapshot.model_dump(),
         expires_at=time.time() + settings().confirmation_seconds,
     )
@@ -375,6 +389,9 @@ def order_out(db, order):
 
 
 def place(db, user_id, confirmation_id, high_value_approved=False, budget_approved=False):
+    from . import groups
+
+    groups.lock_cart_users(db, user_id)
     user = user_for(db, user_id, lock=True)
     confirmation = db.get(Confirmation, confirmation_id)
     if not confirmation or confirmation.user_id != user_id:
@@ -386,6 +403,10 @@ def place(db, user_id, confirmation_id, high_value_approved=False, budget_approv
         return order_out(db, db.get(Order, confirmation.order_id))
     if confirmation.cart_version != user.cart_version:
         raise CommerceError("STALE_CONFIRMATION", "Cart or profile changed; request a new preview")
+    if confirmation.group_id:
+        group = groups.active_cart_group(db, user_id)
+        if not group or group.id != confirmation.group_id:
+            raise CommerceError("STALE_CONFIRMATION", "Shared cart changed; request a new preview")
     current = cart(db, user_id, validate=True)
     if current.model_dump() != confirmation.snapshot:
         raise CommerceError("STALE_CONFIRMATION", "Prices or availability changed; request a new preview")

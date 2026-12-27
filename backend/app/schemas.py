@@ -169,10 +169,36 @@ class OrderOut(BaseModel):
 
 
 class ChatInput(BaseModel):
+    language: Literal["en", "hinglish"] = "en"
     message: str = Field(min_length=1, max_length=4000)
     conversation_id: str | None = None
     provider: Literal["groq", "gemini", "openai"] | None = None
 
 
 class ReorderInput(BaseModel):
+    replace_cart: bool = False
+
+
+class GroupCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    restaurant_id: str = Field(min_length=1, max_length=12)
+    name: str = Field(default="A meal together", min_length=1, max_length=80)
+    display_name: str = Field(default="Host", min_length=1, max_length=60)
+
+
+class GroupJoin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    invite_token: str = Field(min_length=24, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    display_name: str = Field(min_length=1, max_length=60)
+
+
+class GroupChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dish_id: str = Field(min_length=1, max_length=12)
+    quantity: int = Field(ge=0, le=100)
+    contributor_id: str | None = Field(default=None, max_length=36)
+
+
+class GroupPrepare(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     replace_cart: bool = False

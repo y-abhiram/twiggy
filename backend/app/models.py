@@ -67,6 +67,7 @@ class Confirmation(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     cart_version: Mapped[int]
+    group_id: Mapped[str | None] = mapped_column(ForeignKey("group_sessions.id"), index=True)
     snapshot: Mapped[dict] = mapped_column(JSON)
     expires_at: Mapped[float]
     created_at: Mapped[float] = mapped_column(default=time.time)
@@ -112,3 +113,38 @@ class Favourite(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
     created_at: Mapped[float] = mapped_column(default=time.time)
+
+
+class GroupSession(Base):
+    __tablename__ = "group_sessions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
+    name: Mapped[str] = mapped_column(String(80), default="A meal together")
+    invite_token: Mapped[str] = mapped_column(String(64), unique=True)
+    invite_expires_at: Mapped[float]
+    status: Mapped[str] = mapped_column(String(12), default="OPEN")
+    created_at: Mapped[float] = mapped_column(default=time.time)
+
+
+class GroupMember(Base):
+    __tablename__ = "group_members"
+    __table_args__ = (UniqueConstraint("group_id", "user_id"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    group_id: Mapped[str] = mapped_column(ForeignKey("group_sessions.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    display_name: Mapped[str] = mapped_column(String(60))
+    joined_at: Mapped[float] = mapped_column(default=time.time)
+
+
+class GroupItem(Base):
+    __tablename__ = "group_items"
+    __table_args__ = (
+        UniqueConstraint("group_id", "user_id", "dish_id"),
+        CheckConstraint("quantity > 0 AND quantity <= 100"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    group_id: Mapped[str] = mapped_column(ForeignKey("group_sessions.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"))
+    quantity: Mapped[int]

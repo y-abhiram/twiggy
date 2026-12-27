@@ -17,6 +17,9 @@ For the current Vercel frontend plus Render backend layout, see [architecture di
 | G1 — streaming/trace | SSE streams readable tool progress and results; application renders the final reply. This is not model token streaming. |
 | G2 — memory | Recent owned orders yield safe favourites; “usual” requests recheck current menu, availability and profile. |
 | G3 — live tracking | Persisted order events pushed through authenticated SSE into tracking and Genie. |
+| Bonus — voice / Hinglish | Editable browser dictation, optional spoken replies, English/Hinglish selector, local common-language normalization; approval rules preserved. Automated speech events are mocked; hardware smoke test remains. |
+| Bonus — group orders | Expiring shared links, explicit joins, owned contributions, all-member safety, host-only cart freeze/preview/confirmation, private host-owned order. |
+| Bonus — time / weather | IST meal periods, actual safe menu suggestions, opt-in cached city weather and time-only fallback. No model request required. |
 
 The frontend is a customer storefront: public discovery, menus/photos, account/preferences/address, saved restaurants, cart, explicit checkout, history/reorder/cancel, delivery timeline and Genie. Photos are real licensed representative images with credits. Fulfillment and delivery remain the required simulator; no real payment or merchant dispatch is claimed.
 

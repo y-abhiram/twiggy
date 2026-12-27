@@ -58,6 +58,7 @@ export function useShop() {
     [messages, setMessages] = useState<Message[]>([]),
     [chatBusy, setChatBusy] = useState(false),
     [approvalRequired, setApprovalRequired] = useState(false);
+  const [chatLanguage, setChatLanguage] = useState<"en" | "hinglish">("en");
   const [provider, setProvider] = useState<ProviderId>("groq"),
     [providers, setProviders] = useState<Provider[]>([]),
     [conversations, setConversations] = useState<Conversation[]>([]);
@@ -127,6 +128,8 @@ export function useShop() {
         localStore.removeItem("twiggy_preferences");
       }
     }
+    if (localStore.getItem("twiggy_chat_language") === "hinglish")
+      setChatLanguage("hinglish");
     const choice = localStore.getItem("twiggy_provider");
     if (["groq", "gemini", "openai"].includes(choice || ""))
       setProvider(choice as ProviderId);
@@ -407,6 +410,7 @@ export function useShop() {
           },
           body: JSON.stringify({
             message: text,
+            language: chatLanguage,
             provider,
             conversation_id: conversation,
           }),
@@ -638,6 +642,11 @@ export function useShop() {
     loadConversation,
     newConversation,
     selectProvider,
+    chatLanguage,
+    selectChatLanguage: (language: "en" | "hinglish") => {
+      setChatLanguage(language);
+      localStore.setItem("twiggy_chat_language", language);
+    },
     logout,
     ensureAuth,
   };

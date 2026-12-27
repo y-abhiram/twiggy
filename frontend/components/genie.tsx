@@ -14,11 +14,17 @@ import {
   ShieldCheck,
   History,
   ShoppingBag,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import type { Shop } from "../lib/use-shop";
 import type { ProviderId } from "../lib/types";
 import { STATUS } from "../lib/types";
 import { money } from "../lib/api";
+import { useVoice } from "../lib/use-voice";
+import { localStore } from "../lib/storage";
 import { Dialog, CloseButton } from "./ui";
 const TOOLS: Record<string, string> = {
   search_restaurants: "Finding restaurants",
@@ -45,6 +51,30 @@ export function GenieDrawer({
 }) {
   const [input, setInput] = useState(""),
     [history, setHistory] = useState(false);
+  const [readReplies, setReadReplies] = useState(false);
+  const lastSpoken = useRef<string | null>(null);
+  const voice = useVoice(
+    shop.chatLanguage,
+    (text) =>
+      setInput((draft) => (draft ? draft + " " + text : text).slice(0, 4000)),
+    (text) => shop.notify(text, "error"),
+  );
+  useEffect(() => {
+    setReadReplies(localStore.getItem("twiggy_read_replies") === "true");
+  }, []);
+  useEffect(() => {
+    const last = shop.messages.at(-1);
+    if (
+      readReplies &&
+      !shop.chatBusy &&
+      last?.role === "assistant" &&
+      last.text &&
+      last.id !== lastSpoken.current
+    ) {
+      lastSpoken.current = last.id;
+      voice.speak(last.text);
+    }
+  }, [readReplies, shop.chatBusy, shop.messages, voice.speak]);
   const bottom = useRef<HTMLDivElement>(null);
   const close = useCallback(onClose, [onClose]);
   useEffect(() => {
@@ -228,6 +258,16 @@ export function GenieDrawer({
                       </span>
                     ))}
                 </p>
+                {m.role === "assistant" && m.text && voice.outputSupported && (
+                  <button
+                    className="read-reply"
+                    type="button"
+                    aria-label="Read reply aloud"
+                    onClick={() => voice.speak(m.text)}
+                  >
+                    <Volume2 size={13} /> Listen
+                  </button>
+                )}
                 {m.preview && (
                   <div className="chat-preview">
                     <div>
@@ -301,6 +341,47 @@ export function GenieDrawer({
         </section>
       )}
       <div className="genie-composer">
+        <div className="voice-options">
+          <label>
+            Language{" "}
+            <select
+              aria-label="Chat language"
+              value={shop.chatLanguage}
+              onChange={(event) =>
+                shop.selectChatLanguage(event.target.value as "en" | "hinglish")
+              }
+            >
+              <option value="en">English</option>
+              <option value="hinglish">Hindi / Hinglish</option>
+            </select>
+          </label>
+          {voice.outputSupported && (
+            <label>
+              <input
+                type="checkbox"
+                checked={readReplies}
+                onChange={(event) => {
+                  setReadReplies(event.target.checked);
+                  localStore.setItem(
+                    "twiggy_read_replies",
+                    String(event.target.checked),
+                  );
+                  if (!event.target.checked) voice.stopSpeaking();
+                }}
+              />
+              Read replies aloud
+            </label>
+          )}
+          {voice.speaking && (
+            <button
+              type="button"
+              aria-label="Stop spoken reply"
+              onClick={voice.stopSpeaking}
+            >
+              <VolumeX size={15} />
+            </button>
+          )}
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -322,6 +403,20 @@ export function GenieDrawer({
             }}
           />
           <button
+            type="button"
+            className={`dictation-button ${voice.listening ? "listening" : ""}`}
+            aria-label={voice.listening ? "Stop dictation" : "Start dictation"}
+            title={
+              voice.inputSupported
+                ? "Dictate a request, then review and send it"
+                : "Dictation is unavailable in this browser"
+            }
+            disabled={shop.chatBusy || !voice.inputSupported}
+            onClick={voice.dictate}
+          >
+            {voice.listening ? <MicOff size={18} /> : <Mic size={18} />}
+          </button>
+          <button
             type="submit"
             aria-label="Send message"
             disabled={shop.chatBusy || !input.trim()}
@@ -333,6 +428,13 @@ export function GenieDrawer({
             )}
           </button>
         </form>
+        <p className="voice-note" role="status">
+          {voice.listening
+            ? "Listening… review the transcript before sending."
+            : voice.inputSupported
+              ? "Dictation uses your browser’s speech service. Nothing is sent to Genie until you press Send."
+              : "Type your request. Voice input depends on browser support."}
+        </p>
         <div className="genie-composer-footer">
           <span>You always confirm before we order.</span>
           <div>

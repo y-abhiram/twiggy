@@ -26,9 +26,11 @@ import {
 export function RestaurantMenu({
   shop,
   onCart,
+  onGroup,
 }: {
   shop: Shop;
   onCart: () => void;
+  onGroup: () => void;
 }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all");
@@ -64,6 +66,9 @@ export function RestaurantMenu({
           </p>
         </div>
       </div>
+      <button className="start-group-btn" onClick={onGroup}>
+        Order with friends · Start a shared cart <ArrowRight size={15} />
+      </button>
       <div className="menu-summary">
         <span>
           <Rating value={selected.restaurant.rating} /> Restaurant rating

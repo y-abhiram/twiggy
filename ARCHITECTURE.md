@@ -1,6 +1,6 @@
 # Twiggy Genie architecture and flows
 
-The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticated MCP server, the simulator worker and PostgreSQL on Render**. `frontend/vercel.json` configures the frontend build; `render.backend.yaml` defines the backend services. `render.yaml` remains an alternative for hosting all services on Render. These diagrams describe the implemented system and intended hosting layout; public cloud deployment remains pending.
+The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticated MCP server, the simulator worker and PostgreSQL on Render**. `frontend/vercel.json` configures the frontend build; `render.backend.yaml` defines the backend services. `render.yaml` remains an alternative for hosting all services on Render. These diagrams describe the implemented system and the supplied hosting configuration. The frontend was deployed separately on Vercel; the updated release and its public backend connection still require deployment verification.
 
 ## Deployment architecture
 
@@ -8,6 +8,8 @@ The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticate
 flowchart TB
     CUSTOMER["Customer browser"]
     CLIENT["External MCP client: Inspector, Cursor or Claude"]
+    SPEECH["Browser speech recognition and synthesis"]
+    WEATHER["Open-Meteo: optional current city weather"]
 
     subgraph VERCEL["Vercel: frontend project, root directory frontend"]
         WEB["Next.js storefront, Genie, cart and tracking UI"]
@@ -16,6 +18,8 @@ flowchart TB
     subgraph RENDER["Render: backend services"]
         subgraph API["FastAPI API service"]
             REST["REST: auth, profiles, catalogue, carts and orders"]
+            GROUPS["Shared groups: membership, contributions and host freeze"]
+            PICKS["Safe menu ranking: IST meal period and optional weather"]
             GENIE["Genie: chat controller and typed request planning"]
             EXEC["Bounded commerce executor"]
             MCP["Official SDK FastMCP: /mcp"]
@@ -23,7 +27,7 @@ flowchart TB
             EVENTS["Authenticated order SSE endpoint"]
         end
         WORKER["Separate simulator worker"]
-        DB[("PostgreSQL: users, carts, confirmations, orders and events")]
+        DB[("PostgreSQL: users, groups, contributions, carts, confirmations, orders and events")]
         SEED["Alembic migrations and dataset seed"]
     end
 
@@ -34,6 +38,13 @@ flowchart TB
     CUSTOMER -->|"HTTPS REST and bearer token for private routes"| REST
     CUSTOMER -->|"POST /api/chat and SSE tool progress and reply"| GENIE
     CUSTOMER -->|"Subscribe to owned order updates"| EVENTS
+    CUSTOMER <-->|"User-started dictation and optional playback"| SPEECH
+    CUSTOMER -->|"Authenticated group REST; poll while open"| GROUPS
+    CUSTOMER -->|"Public suggestions with profile filters"| PICKS
+    GROUPS -->|"Owned contributions and membership"| DB
+    GROUPS -->|"Validate everyone; freeze into host cart"| COMMERCE
+    PICKS -->|"Read open restaurants and safe dishes"| DB
+    PICKS -->|"Opt-in, cached city-centre coordinates only"| WEATHER
     CLIENT -->|"Bearer-authenticated Streamable HTTP"| MCP
     GENIE --> EXEC
     GENIE -->|"Novel language only: one typed planning call"| MODELS
@@ -63,6 +74,10 @@ The browser calls the API origin directly. Vercel serves the Next.js application
 | Commerce policy | `backend/app/commerce.py` | Diet/allergens, availability, totals, ETA, previews, checkout and ownership |
 | Persistence | `models.py`, `schemas.py`, `backend/alembic` | SQLAlchemy models, validation, transactions and migrations |
 | Simulator | `backend/app/worker.py` | Durable lifecycle transitions in a separate worker process |
+| Speech UI | `frontend/lib/use-voice.ts`, `frontend/components/genie.tsx` | Editable dictation, optional playback and permission/compatibility fallback |
+| Hinglish | `backend/app/language.py` | Conservative normalization and localized application replies before the existing planning/approval flow |
+| Shared orders | `backend/app/groups.py`, `frontend/components/group-orders.tsx` | Membership, owned contributions, all-member safety and host-only cart freeze |
+| Context suggestions | `backend/app/suggestions.py`, `frontend/components/context-picks.tsx` | IST meal ranking, optional cached city weather and deterministic failure fallback |
 
 The agent uses a custom Python controller and an OpenAI-compatible client; **LangGraph is not used**. Groq, Gemini and OpenAI remain selectable. OpenAI is the verified live default; current optional Groq/Gemini credentials need replacement.
 
@@ -207,6 +222,52 @@ Chat streams `conversation`, `tool_start`, `tool_result`, `preview`, `approval_r
 - Orders snapshot delivery address, location and payment method. Profile changes do not rewrite historical delivery details.
 - Recent-order preferences, favourites and reorders remain user-owned. Reorder rebuilds a cart using current menu/profile checks and never directly places an order.
 
+## Bonus feature flows
+
+```mermaid
+flowchart TD
+    Mic["User starts microphone"] --> Browser["Browser speech recognition: en-IN / hi-IN"]
+    Browser --> Draft["Editable transcript; user clicks Send"]
+    Typed["Typed English / Hinglish"] --> Normalize["Conservative local normalization"]
+    Draft --> Normalize
+    Normalize --> Agent["Existing planner and authenticated MCP executor"]
+    Agent --> Reply["Visible reply and cart preview"]
+    Reply --> Speech["Optional browser speech synthesis"]
+    Reply --> Approval["Explicit yes; second yes above ₹2,000"]
+    Host["Host creates group"] --> Invite["24-hour random invitation; explicit join"]
+    Invite --> Contributions["Member-owned contributions; all-member safety checks"]
+    Contributions --> Freeze["Host locks cart; explicit personal-cart replacement"]
+    Freeze --> Preview["Normal MCP preview bound to group and cart version"]
+    Preview --> Approval
+    Approval --> Order["Host-owned order and durable tracking"]
+    Reopen["Host reopens shared cart"] --> Invalidate["Clear frozen cart; invalidate prior preview"]
+    Time["IST time + current safe catalogue"] --> Rank["Deterministic menu ranking"]
+    OptIn["City-weather opt-in"] --> Weather["Cached Open-Meteo; city centre only; bounded timeout"]
+    Weather --> Rank
+    Rank --> Picks["Real menu suggestions; normal cart-add guardrails"]
+```
+
+### Shared-cart lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN: Host creates shared cart
+    OPEN --> OPEN: Explicit join or member-owned edit
+    OPEN --> LOCKED: Host freezes into personal cart
+    LOCKED --> OPEN: Host reopens and invalidates preview
+    OPEN --> CLOSED: Host closes shared cart
+    LOCKED --> CLOSED: Host closes and clears frozen cart
+    LOCKED --> ORDERED: Host confirms valid normal checkout
+    ORDERED --> [*]
+    CLOSED --> [*]
+```
+
+`ORDERED` is a derived view of the order linked through `Confirmation.group_id`; placing an order does not write the group row. Invitation expiry only prevents new joins, while existing members retain their authenticated access. The resulting order remains host-owned. Friends see the group’s status but cannot access its delivery address or order endpoint. The group dialog polls group state and safe menus every three seconds while open; order tracking uses the existing authenticated SSE flow.
+
+Group mutations lock the group and then sorted member user rows. Checkout locks those user rows in the same order and reads the group without writing it. Confirmations carry the group binding; placement never needs a group-row write. PostgreSQL races between edits and freezing must produce either a frozen edited cart or a rejected late edit, with identical shared/personal quantities. Profile changes are revalidated at preview and placement. Existing eight MCP tool names and schemas remain the commerce contract; group collaboration uses authenticated REST endpoints.
+
+Voice never sends or confirms automatically. Recognition may use the browser vendor’s network service; unsupported devices retain typed ordering. Context ranking has no model dependency; weather failures never invent conditions. Historical group prices come from the order snapshot.
+
 ## Hosting configuration and release flow
 
 The browser's `NEXT_PUBLIC_API_URL` is a public API origin baked into its Vercel build. API `PUBLIC_API_URL` identifies the backend's own public origin; `CORS_ORIGINS` must contain the exact Vercel production origin. Database credentials, JWT secret and provider keys stay on the API/worker hosts. They are not frontend environment variables.
@@ -215,6 +276,6 @@ See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the deployment flow and set
 
 ## Validation and limits
 
-Validation includes 61 backend tests against isolated SQLite. The production Docker stack separately passed nine browser journeys, real MCP Inspector, concurrent PostgreSQL checkout, image serving and worker-driven SSE. Four separate real GPT scenarios completed preview, explicit approval, placement and cancellation with one model request each. The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented. See [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [evaluation results](reports/eval-results.json).
+Validation includes 85 backend tests against isolated SQLite, 15 current browser journeys, and PostgreSQL shared-cart race/MCP checkout checks. See [bonus verification](reports/BONUS_VERIFICATION.md) for current feature evidence. The latest production Docker stack passed all 15 browser journeys, real MCP checkout, shared-cart races, image serving and worker-driven SSE. Actual MCP Inspector also passed against the updated native API. Four separate real GPT scenarios completed preview, explicit approval, placement and cancellation with one model request each. The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented. See [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [evaluation results](reports/eval-results.json).
 
 GitHub CI uses the frozen Python dependency lock and runs backend checks, frontend build/storage checks, deployment-contract checks and browser journeys. Public TLS/proxy behavior and live hosting URLs require the post-deployment check. Shared gateway rate limits, backups and monitoring belong to the selected production environment; the built-in limiter is process-local. Password reset, refresh-token rotation, real payments, merchant integrations and courier routing are future commercial integrations, outside the simulated challenge contract.

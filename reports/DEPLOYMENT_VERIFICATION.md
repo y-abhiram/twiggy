@@ -1,5 +1,7 @@
 # Production deployment verification — 27 December 2026
 
+**Latest bonus revision:** 85 backend tests and 15 production-container browser journeys pass. Voice, Hinglish, shared carts and time/weather suggestions are covered in [BONUS_VERIFICATION.md](BONUS_VERIFICATION.md); the checks below document the earlier core release.
+
 **Ready for deployment with the verified OpenAI selection.** Production checks passed. Cloud deployment and public HTTPS verification remain pending.
 
 ## Actual production containers

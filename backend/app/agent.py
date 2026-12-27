@@ -15,6 +15,7 @@ from .models import Conversation, Confirmation, CartItem, Order
 from .commerce import user_for, memory, CommerceError
 from .planning import FoodPlan, local_plan, PLANNER_INSTRUCTIONS
 from .execution import Execution
+from .language import normalize_hinglish, localize
 
 PROVIDERS = {
     "groq": ("https://api.groq.com/openai/v1", "groq_api_key", "groq_model"),
@@ -204,10 +205,12 @@ async def run_agent(user_id, token, request, conversation_id):
         profile = user_for(db, user_id).profile
         preferences = memory(db, user_id)
         has_cart = db.scalar(select(CartItem.id).where(CartItem.user_id == user_id).limit(1)) is not None
+    normalized_message = normalize_hinglish(request.message)
     messages.append({"role": "user", "content": request.message})
     yield {"event": "conversation", "data": {"conversation_id": conversation_id, "provider": provider}}
     try:
-        question = clarification_question(request.message, has_cart)
+        question = clarification_question(normalized_message, has_cart)
+        question = localize(question, request.language)
         if question:
             messages.append({"role": "assistant", "content": question})
             save(conversation_id, messages)
@@ -219,7 +222,7 @@ async def run_agent(user_id, token, request, conversation_id):
                 return result_data(await session.call_tool(name, args))
 
             # Approval is interpreted from this authenticated user turn, never from model output.
-            if pending and YES.fullmatch(request.message.strip()):
+            if pending and YES.fullmatch(normalized_message):
                 with SessionLocal() as db:
                     confirmation = db.get(Confirmation, pending)
                     valid = bool(
@@ -231,6 +234,7 @@ async def run_agent(user_id, token, request, conversation_id):
                     budget = bool(confirmation and confirmation.snapshot["over_budget"])
                 if not valid:
                     text = "That preview has expired. Please ask for a fresh cart preview before confirming."
+                    text = localize(text, request.language)
                     messages.append({"role": "assistant", "content": text})
                     save(conversation_id, messages)
                     yield {"event": "text", "data": {"delta": text}}
@@ -239,6 +243,7 @@ async def run_agent(user_id, token, request, conversation_id):
                     text = (
                         "This order is above ₹2,000. Please reply “yes” again to approve this higher amount."
                     )
+                    text = localize(text, request.language)
                     messages.append({"role": "assistant", "content": text})
                     save(conversation_id, messages, pending, 1)
                     yield {
@@ -261,6 +266,7 @@ async def run_agent(user_id, token, request, conversation_id):
                     if "order_id" in result
                     else result.get("error", "Please request a new cart preview.")
                 )
+                text = localize(text, request.language)
                 messages.append({"role": "assistant", "content": text})
                 save(conversation_id, messages, constraints={})
                 yield {"event": "text", "data": {"delta": text}}
@@ -321,9 +327,12 @@ async def run_agent(user_id, token, request, conversation_id):
             executor = Execution(session, result_data, profile, preferences, recent_orders, policy)
             try:
                 async for event in executor.stream(plan):
+                    if event["event"] == "text":
+                        event["data"]["delta"] = localize(event["data"]["delta"], request.language)
                     yield event
             finally:
                 calls += executor.calls
+            executor.text = localize(executor.text, request.language)
             messages.append({"role": "assistant", "content": executor.text})
             next_policy = policy
             if plan.action in ("order", "quantity", "replace") and executor.preview:

@@ -1,6 +1,6 @@
 # Twiggy
 
-A customer food-ordering app with a FastAPI commerce backend, an authenticated MCP server, and **Genie**, an assistant that uses the same MCP tools. The app is built around finding a meal, choosing dishes, checking out, and following the order—not a developer dashboard.
+A customer food-ordering app with a FastAPI commerce backend, an authenticated MCP server, and **Genie**, an assistant that uses the same MCP tools. Customers can browse, order with friends, speak or type in English/Hinglish, review their cart and follow a simulated delivery.
 
 ## Architecture and flow
 
@@ -13,6 +13,10 @@ flowchart LR
     L["Selected LLM: novel language only"]
     D[("PostgreSQL")]
     W["Separate simulator worker"]
+    S["Browser speech input and output"]
+    G["Member-owned shared carts"]
+    C["IST menu ranking"]
+    O["Optional Open-Meteo city weather"]
     V -->|"UI, JavaScript and images"| U
     U -->|"REST and authenticated chat/SSE"| A
     A -->|"Agent commerce actions over HTTP"| M
@@ -21,11 +25,17 @@ flowchart LR
     M -->|"Shared commerce rules"| D
     W -->|"Persist delivery status/events"| D
     A -->|"Stream order updates"| U
+    U <-->|"Editable dictation and optional spoken replies"| S
+    A -->|"Join, contribute, freeze and review"| G
+    G --> D
+    A --> C
+    C -->|"Opt-in city-centre request"| O
+    C -->|"Current safe menu items"| D
 ```
 
 **Shopping flow:** choose dishes or ask Genie → validate constraints → build cart → display preview → explicit yes → second yes above ₹2,000 → create order → simulator updates → live tracking. Routine shopping needs no model call. Login restores the same account; the evaluator token endpoint creates a fresh test user each time.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed planning, approval, lifecycle and tracking diagrams, and [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the hosting setup. Public deployment remains pending.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed planning, approval, lifecycle and tracking diagrams, and [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the hosting setup. The frontend has been deployed separately on Vercel; the updated release and its public backend connection still require deployment verification.
 
 ## Customer experience
 
@@ -38,11 +48,20 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed planning, approval, lifecycl
 - Follow a live, persisted order timeline, cancel before preparation, view previous orders, and reorder with current availability and safety checks.
 - Ask Genie for recommendations and multi-turn edits. Replies stream with readable tool-call traces, a live cart preview, preference memory and order updates in chat. Choose Groq, Gemini or OpenAI/GPT from the assistant dropdown.
 
+## Voice, Hinglish, shared carts and contextual picks
+
+- **Voice:** open Ask Genie, choose English or Hindi / Hinglish, then click the microphone. Dictation fills an editable draft; click Send after reviewing it. Listen to individual replies or opt into “Read replies aloud.” Nothing is ordered from microphone activation. Text input remains available when speech is unsupported or permission is denied. Recognition uses the browser’s speech service, which may process audio remotely; it is not an offline transcription guarantee. See [browser support and privacy behavior](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). No additional paid speech API is required.
+- **Hinglish:** common requests such as `bhai mujhe veg khana 300 ke andar chahiye`, `ise do kar do` and `haan` use local normalization and the same MCP execution and approval rules. Common Devanagari food/quantity words are supported. Unknown language falls through to the selected provider or asks for clarification; arbitrary Hindi understanding is not claimed. A second approval still applies above ₹2,000.
+- **Shared carts:** use Group order or Order with friends from a restaurant, create a cart and share its link. Friends explicitly join with their own session and add their own contributions. Invitations expire after 24 hours and the host can rotate them. Up to 12 members share one restaurant in one city. Each item must satisfy every member’s current diet and allergens; those profiles remain private. Personal carts remain separate until the host explicitly replaces theirs. The host freezes the shared cart, reviews the normal preview and confirms the order. Reopening invalidates that preview. Only the host owns the resulting order and sees its address/details; members see group status. This is a shared cart with host checkout, not split payments.
+- **Right-now suggestions:** real, open menu items are ranked for breakfast, lunch, snacks, dinner or late night in India time. “Use city weather” optionally adds current Open-Meteo conditions using only the city’s centre coordinates. No delivery address, precise GPS or profile is sent to the weather service. Cached weather has a four-second request limit and failures fall back to time-based picks. No LLM call is needed. Weather attribution is visible in the interface. The keyless service is for this non-commercial challenge demo; for commercial use set `OPENMETEO_API_KEY` from an appropriate subscription. See [Open-Meteo terms](https://open-meteo.com/en/terms).
+
+Bonus verification: **85 backend tests, 15 browser journeys, 6 storage tests**, a production frontend build, three PostgreSQL shared-cart edit/freeze races followed by actual MCP checkout, and a live city-weather response. Browser speech events are simulated in automation; a physical microphone and device voice still need a manual smoke test. See [bonus verification](reports/BONUS_VERIFICATION.md).
+
 The supplied dataset contains **no images**. Local photos are licensed Pexels photographs used as representative serving imagery, not verified images from the dataset restaurants. Credits and license links are in `frontend/public/food/sources.json` and the app’s Photo credits dialog.
 
 ## Run locally — Conda base
 
-Requirements: your existing Conda `base` with Python 3.11+, Node.js 22+, and Docker. No additional Conda environment is needed. Twiggy now has its own frontend dependencies, restored from the existing npm cache; it no longer relies on another project's `node_modules` folder.
+Requirements: your existing Conda `base` with Python 3.11+, Node.js 24, and Docker. No additional Conda environment is needed. Twiggy now has its own frontend dependencies, restored from the existing npm cache; it no longer relies on another project's `node_modules` folder.
 
 ```bash
 cd /home/jony/Documents/project
@@ -158,6 +177,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -p pytest_asyncio.plugin backe
 ruff check backend/app backend/tests scripts
 python scripts/smoke_mcp.py
 python scripts/check_runtime.py
+python scripts/check_groups.py
 python scripts/check_deployment.py
 # Makes four real model requests to the selected provider:
 python scripts/check_providers.py --provider openai --suite
@@ -187,7 +207,7 @@ The default provider follows the API configuration. Local routes run even withou
 
 Cost is an estimate based on configured per-model input/output token rates and excludes cache discounts. Set e.g. `OPENAI_INPUT_PRICE_PER_MILLION` and `OPENAI_OUTPUT_PRICE_PER_MILLION`. Unknown cost remains `null`. Validation used GPT-4.1 mini’s listed $0.40 input / $1.60 output per million tokens: [model pricing](https://developers.openai.com/api/docs/models/gpt-4.1-mini). Models and pricing are configurable; verify current availability before deploying.
 
-**Measured hybrid run:** **35/40 passed (87.5%)**, **0 observed constraint violations**, **0 provider requests**, **$0 model cost**, averaging **6.925 MCP calls** and **282.9 ms per intent**. All 57 chat turns in this run were handled locally; this measures the hybrid application, not novel-language LLM accuracy. Five strict failures remain because requested catalogue inventory is absent: paneer biryani in Pune; chicken biryani in Delhi/Pune; and open dessert restaurants in Mumbai/Hyderabad. See [inventory diagnostics](reports/eval-inventory-audit.json). No items or expected results were changed to increase the score.
+**Measured hybrid run:** **35/40 passed (87.5%)**, **0 observed constraint violations**, **0 provider requests**, **$0 model cost**, averaging **6.925 MCP calls** and **235.5 ms per intent**. All 57 chat turns in this run were handled locally; this measures the hybrid application, not novel-language LLM accuracy. Five strict failures remain because requested catalogue inventory is absent: paneer biryani in Pune; chicken biryani in Delhi/Pune; and open dessert restaurants in Mumbai/Hyderabad. See [inventory diagnostics](reports/eval-inventory-audit.json). No items or expected results were changed to increase the score.
 
 The earlier live-provider baseline is preserved in [eval-llm-baseline.json](reports/eval-llm-baseline.json): 5/40 passed, 32 provider-error cases, $0.0254324 estimated cost. That baseline predates the hybrid implementation. The current typed provider planner also passed **4/4 independent live GPT scenarios** from the production container: delegated choice, Jain/gluten/mild restrictions, Hinglish, and a combined budget for two. Every scenario used one actual model request, previewed the cart, waited for explicit yes, placed the simulated order and cancelled it. Approval turns used zero model calls. Estimated live-suite cost: **$0.001278**. See [live provider verification](reports/provider-openai-container.json). These four holdouts are separate from the 40 supplied-intent results.
 
@@ -207,20 +227,20 @@ The earlier live-provider baseline is preserved in [eval-llm-baseline.json](repo
   "cases_with_tool_calls": 34,
   "constraint_violations": 0,
   "average_tool_calls": 6.925,
-  "average_latency_ms": 282.9,
+  "average_latency_ms": 235.5,
   "cost_basis": "Local turns cost $0; LLM usage estimated from configured token rates; failed requests may have unknown cost",
   "cost_usd": 0.0
 }
 ```
 <!-- EVAL_RESULTS_END -->
 
-See [reports/VALIDATION.md](reports/VALIDATION.md) for engineering checks and customer screenshots.
+See [bonus verification](reports/BONUS_VERIFICATION.md) for the latest 85 backend / 15 browser / 6 storage checks, [reports/VALIDATION.md](reports/VALIDATION.md) for earlier core evidence, and [SUBMISSION.md](SUBMISSION.md) for the requirement checklist.
 
 ## Deploying
 
 For a Vercel frontend with the existing FastAPI backend, use [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md), `frontend/vercel.json` and the backend-only `render.backend.yaml`.
 
-Dockerfiles, health-checked Compose and a Render frontend/API/worker/PostgreSQL blueprint are included. Both production images built successfully. An isolated four-container production stack passed all nine browser journeys, real MCP Inspector, concurrent checkout, live SSE, image optimization and a live GPT order suite. The blueprint is validated against Render’s published JSON schema; it has not been deployed. See [SUBMISSION.md](SUBMISSION.md) for the requirement map and deployment checklist. Render configuration follows the [Blueprint reference](https://render.com/docs/blueprint-spec). Set production `DATABASE_URL`, a random `JWT_SECRET`, `PUBLIC_API_URL`, `CORS_ORIGINS`, provider credentials and a frontend `NEXT_PUBLIC_API_URL`. `postgres://`/`postgresql://` URLs normalize to the psycopg SQLAlchemy dialect. Run migrations and seed data before serving traffic. Use HTTPS and an unbuffered proxy for MCP/SSE. The built-in rate limiter is process-local; a multi-instance deployment needs shared gateway limits. SQLAlchemy/PostgreSQL is the supported concurrent runtime; SQLite is for isolated tests.
+Dockerfiles, health-checked Compose and a Render frontend/API/worker/PostgreSQL blueprint are included. Both production images built successfully. The original four-container production stack passed nine browser journeys and a live GPT order suite. The rebuilt bonus revision passed 15 browser journeys, real MCP checkout, shared-cart races, migration drift checks and the deployment contract; see [bonus verification](reports/BONUS_VERIFICATION.md). The blueprint is validated against Render’s published JSON schema; it has not been deployed. See [SUBMISSION.md](SUBMISSION.md) for the requirement map and deployment checklist. Render configuration follows the [Blueprint reference](https://render.com/docs/blueprint-spec). Set production `DATABASE_URL`, a random `JWT_SECRET`, `PUBLIC_API_URL`, `CORS_ORIGINS`, provider credentials and a frontend `NEXT_PUBLIC_API_URL`. `postgres://`/`postgresql://` URLs normalize to the psycopg SQLAlchemy dialect. Run migrations and seed data before serving traffic. Use HTTPS and an unbuffered proxy for MCP/SSE. The built-in rate limiter is process-local; a multi-instance deployment needs shared gateway limits. SQLAlchemy/PostgreSQL is the supported concurrent runtime; SQLite is for isolated tests.
 
 The app contains genuine persisted commerce flows against the provided dataset. **Delivery/restaurant fulfillment remains the simulator required by the brief.** No real merchant is contacted and no online payment is taken. A commercial launch still needs merchant onboarding/inventory, actual payment and fulfillment integrations, verified allergen data, operational support and production monitoring. The customer interface labels test orders clearly.
 

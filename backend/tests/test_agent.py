@@ -190,3 +190,32 @@ async def test_expired_high_value_preview_does_not_request_another_approval(clie
     assert not mock.calls
     assert any("expired" in e["data"].get("delta", "") for e in events)
     assert not any(e["event"] == "approval_required" for e in events)
+
+
+async def test_hinglish_approval_preserves_two_separate_high_value_yes_turns(client, auth, monkeypatch):
+    user_id, token, cid = setup_conversation(client, auth, True)
+    mock = MCP()
+
+    @asynccontextmanager
+    async def connection(_):
+        yield mock
+
+    monkeypatch.setattr(agent, "mcp_client", connection)
+    events = await collect(user_id, token, ChatInput(message="haan", language="hinglish"), cid)
+    assert not mock.calls
+    assert any(e["event"] == "approval_required" for e in events)
+    assert any("ek baar aur" in e["data"].get("delta", "") for e in events)
+    await collect(user_id, token, ChatInput(message="हाँ", language="hinglish"), cid)
+    assert len(mock.calls) == 1 and mock.calls[0][0] == "place_order"
+    assert mock.calls[0][1]["high_value_approved"]
+
+
+async def test_hinglish_ambiguity_asks_one_question_without_provider(client, auth):
+    user_id, token, cid = setup_conversation(client, auth)
+    events = await collect(
+        user_id, token, ChatInput(message="mujhe kuch accha chahiye", language="hinglish"), cid
+    )
+    text = "".join(e["data"]["delta"] for e in events if e["event"] == "text")
+    assert text.count("?") == 1 and "Kaunsi" in text
+    assert not any(e["event"] == "tool_start" for e in events)
+    assert events[-1]["data"]["llm_requests"] == 0

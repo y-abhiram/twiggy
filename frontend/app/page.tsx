@@ -23,9 +23,10 @@ import {
   ShieldCheck,
   Home as HomeIcon,
   RotateCcw,
+  Users,
 } from "lucide-react";
 import { useShop } from "../lib/use-shop";
-import type { Order } from "../lib/types";
+import type { Order, Restaurant } from "../lib/types";
 import { STATUS } from "../lib/types";
 import { money, ApiError } from "../lib/api";
 import { CUISINES } from "../lib/food";
@@ -43,6 +44,8 @@ import { AccountDialog, AuthDialog } from "../components/account";
 import { GenieDrawer } from "../components/genie";
 import { OrdersPage, TrackingDialog } from "../components/orders";
 import { Checkout } from "../components/checkout";
+import { ContextPicks } from "../components/context-picks";
+import { GroupOrdersDialog } from "../components/group-orders";
 
 type View = "home" | "saved" | "orders" | "checkout";
 export default function Home() {
@@ -57,6 +60,35 @@ export default function Home() {
     [reorderConfirm, setReorderConfirm] = useState<Order | null>(null),
     [info, setInfo] = useState<"help" | "photos" | null>(null),
     [searchOpen, setSearchOpen] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(false);
+  const [groupRestaurant, setGroupRestaurant] = useState<Restaurant | null>(
+    null,
+  );
+  const [groupInvite, setGroupInvite] = useState<string | null>(null);
+  useEffect(() => {
+    const invitation = new URLSearchParams(window.location.search).get("group");
+    if (invitation) {
+      setGroupInvite(invitation);
+      setGroupOpen(true);
+    }
+  }, []);
+  function openGroup(restaurant: Restaurant | null = null) {
+    setGroupRestaurant(restaurant);
+    shop.setSelected(null);
+    setCartOpen(false);
+    setGenieOpen(false);
+    setGroupOpen(true);
+  }
+  function consumeInvite() {
+    setGroupInvite(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("group");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url.pathname + url.search + url.hash,
+    );
+  }
   const categories = useRef<HTMLDivElement>(null),
     grid = useRef<HTMLElement>(null),
     searchRef = useRef<HTMLInputElement>(null),
@@ -236,6 +268,14 @@ export default function Home() {
               </span>
             </button>
           </nav>
+          <button
+            className="group-nav"
+            aria-label="Open group orders"
+            onClick={() => openGroup()}
+          >
+            <Users size={18} />
+            <span>Group order</span>
+          </button>
           <button
             className={`nav-cart ${count ? "has-items" : ""}`}
             aria-label={`Open cart, ${count} items`}
@@ -462,6 +502,19 @@ export default function Home() {
                   {shop.profile.city}.
                 </p>
               </div>
+            )}
+            {view === "home" && !searchOpen && (
+              <>
+                <button className="group-mobile" onClick={() => openGroup()}>
+                  <Users size={18} />
+                  <span>
+                    Order with friends
+                    <small>Share a link. Build one cart together.</small>
+                  </span>
+                  <ArrowRight size={16} />
+                </button>
+                <ContextPicks shop={shop} />
+              </>
             )}
             <section className="restaurants-section" ref={grid}>
               <div className="section-heading restaurant-section-heading">
@@ -869,7 +922,26 @@ export default function Home() {
         </div>
       )}
       {shop.selected && (
-        <RestaurantMenu shop={shop} onCart={() => setCartOpen(true)} />
+        <RestaurantMenu
+          shop={shop}
+          onCart={() => setCartOpen(true)}
+          onGroup={() => openGroup(shop.selected!.restaurant)}
+        />
+      )}
+      {groupOpen && (
+        <GroupOrdersDialog
+          shop={shop}
+          restaurant={groupRestaurant}
+          invite={groupInvite}
+          onClose={() => setGroupOpen(false)}
+          onCheckout={startCheckout}
+          onInviteConsumed={consumeInvite}
+          onPreferences={() => {
+            setGroupOpen(false);
+            setAddressRequired(false);
+            setAccountOpen(true);
+          }}
+        />
       )}
       {cartOpen && (
         <CartDrawer

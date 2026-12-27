@@ -1,5 +1,7 @@
 # Customer-product validation — 27 December 2026
 
+**Latest bonus revision:** 85 backend tests and 15 production-container browser journeys pass. Voice, Hinglish, shared carts and time/weather suggestions are covered in [BONUS_VERIFICATION.md](BONUS_VERIFICATION.md); the checks below document the earlier core release.
+
 Runtime: Conda `base` (Python 3.12.9), Node.js 24.15.0, Next.js 16.5.3 and PostgreSQL 17. The frontend dependencies were restored offline from the existing npm cache into this project's own directory. No other project's package folder is required.
 
 | Check | Observed result |

@@ -31,7 +31,8 @@ from .auth import current_user, passwords, issue_token, MCPAuthMiddleware, decod
 from .mcp_server import mcp
 from .seed import seed
 from . import commerce as c
-from . import agent
+from . import agent, groups, suggestions
+from .schemas import GroupCreate, GroupJoin, GroupChange, GroupPrepare
 
 mcp_app = mcp.streamable_http_app()
 
@@ -543,4 +544,104 @@ def reorder(order_id: str, body: ReorderInput, user_id: str = Depends(current_us
 
 
 # Mount last: SDK serves exactly /mcp; commerce routes keep their normal paths.
+
+
+@app.get("/api/suggestions")
+async def context_suggestions(
+    city: str = "Bengaluru",
+    diet: Diet = "nonveg",
+    allergens: list[str] = Query(default=[]),
+    budget: int = Query(default=500, ge=1, le=100000),
+    lat: float | None = None,
+    lng: float | None = None,
+    weather: bool = False,
+):
+    profile = Profile(city=city, diet=diet, allergens=allergens, budget=budget, lat=lat, lng=lng)
+    return await suggestions.recommend(profile.model_dump(), weather)
+
+
+@app.post("/api/groups", status_code=201)
+def create_group(body: GroupCreate, request: Request, user_id: str = Depends(current_user)):
+    throttle(request, "group-create:" + user_id, 10)
+    with SessionLocal.begin() as db:
+        return groups.create(db, user_id, **body.model_dump())
+
+
+@app.get("/api/groups")
+def my_groups(user_id: str = Depends(current_user)):
+    from .models import GroupSession, GroupMember
+
+    with SessionLocal() as db:
+        rows = db.scalars(
+            select(GroupSession)
+            .join(GroupMember)
+            .where(GroupMember.user_id == user_id)
+            .order_by(GroupSession.created_at.desc())
+            .limit(20)
+        ).all()
+        return {"groups": [groups.view(db, group, user_id) for group in rows]}
+
+
+@app.get("/api/groups/invite/{invite_token}")
+def group_invitation(invite_token: str, request: Request):
+    throttle(request, "group-invitation", 60)
+    with SessionLocal() as db:
+        return groups.invitation(db, invite_token)[1]
+
+
+@app.post("/api/groups/join")
+def join_group(body: GroupJoin, request: Request, user_id: str = Depends(current_user)):
+    throttle(request, "group-join:" + user_id, 20)
+    with SessionLocal.begin() as db:
+        return groups.join(db, user_id, **body.model_dump())
+
+
+@app.get("/api/groups/{group_id}")
+def shared_cart(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal() as db:
+        return groups.view(db, groups.get_group(db, group_id, user_id), user_id)
+
+
+@app.get("/api/groups/{group_id}/menu")
+def shared_menu(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal() as db:
+        return groups.menu(db, group_id, user_id)
+
+
+@app.put("/api/groups/{group_id}/items")
+def shared_item(group_id: str, body: GroupChange, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.change(db, group_id, user_id, **body.model_dump())
+
+
+@app.post("/api/groups/{group_id}/prepare")
+def prepare_shared_cart(group_id: str, body: GroupPrepare, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.prepare(db, group_id, user_id, **body.model_dump())
+
+
+@app.post("/api/groups/{group_id}/reopen")
+def reopen_shared_cart(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.reopen_or_close(db, group_id, user_id)
+
+
+@app.post("/api/groups/{group_id}/close")
+def close_shared_cart(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.reopen_or_close(db, group_id, user_id, close=True)
+
+
+@app.post("/api/groups/{group_id}/leave")
+def leave_shared_cart(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.leave(db, group_id, user_id)
+
+
+@app.post("/api/groups/{group_id}/invite")
+def rotate_shared_invite(group_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        return groups.rotate_invite(db, group_id, user_id)
+
+
 app.mount("/", mcp_app)
