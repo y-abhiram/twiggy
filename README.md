@@ -2,6 +2,31 @@
 
 A customer food-ordering app with a FastAPI commerce backend, an authenticated MCP server, and **Genie**, an assistant that uses the same MCP tools. The app is built around finding a meal, choosing dishes, checking out, and following the order—not a developer dashboard.
 
+## Architecture and flow
+
+```mermaid
+flowchart LR
+    U["Customer browser"]
+    V["Vercel: Next.js frontend"]
+    A["Render: FastAPI commerce and Genie"]
+    M["FastMCP: authenticated /mcp"]
+    L["Selected LLM: novel language only"]
+    D[("PostgreSQL")]
+    W["Separate simulator worker"]
+    V -->|"UI, JavaScript and images"| U
+    U -->|"REST and authenticated chat/SSE"| A
+    A -->|"Agent commerce actions over HTTP"| M
+    A -->|"One typed planning call when needed"| L
+    A -->|"REST commerce and owned state"| D
+    M -->|"Shared commerce rules"| D
+    W -->|"Persist delivery status/events"| D
+    A -->|"Stream order updates"| U
+```
+
+**Shopping flow:** choose dishes or ask Genie → validate constraints → build cart → display preview → explicit yes → second yes above ₹2,000 → create order → simulator updates → live tracking. Routine shopping needs no model call. Login restores the same account; the evaluator token endpoint creates a fresh test user each time.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed planning, approval, lifecycle and tracking diagrams, and [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the hosting setup. Public deployment remains pending.
+
 ## Customer experience
 
 - Browse restaurants and menus before signing in. Search by dish, restaurant or cuisine; filter price, rating and delivery time; sort by price, rating or speed.
@@ -192,6 +217,8 @@ The earlier live-provider baseline is preserved in [eval-llm-baseline.json](repo
 See [reports/VALIDATION.md](reports/VALIDATION.md) for engineering checks and customer screenshots.
 
 ## Deploying
+
+For a Vercel frontend with the existing FastAPI backend, use [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md), `frontend/vercel.json` and the backend-only `render.backend.yaml`.
 
 Dockerfiles, health-checked Compose and a Render frontend/API/worker/PostgreSQL blueprint are included. Both production images built successfully. An isolated four-container production stack passed all nine browser journeys, real MCP Inspector, concurrent checkout, live SSE, image optimization and a live GPT order suite. The blueprint is validated against Render’s published JSON schema; it has not been deployed. See [SUBMISSION.md](SUBMISSION.md) for the requirement map and deployment checklist. Render configuration follows the [Blueprint reference](https://render.com/docs/blueprint-spec). Set production `DATABASE_URL`, a random `JWT_SECRET`, `PUBLIC_API_URL`, `CORS_ORIGINS`, provider credentials and a frontend `NEXT_PUBLIC_API_URL`. `postgres://`/`postgresql://` URLs normalize to the psycopg SQLAlchemy dialect. Run migrations and seed data before serving traffic. Use HTTPS and an unbuffered proxy for MCP/SSE. The built-in rate limiter is process-local; a multi-instance deployment needs shared gateway limits. SQLAlchemy/PostgreSQL is the supported concurrent runtime; SQLite is for isolated tests.
 

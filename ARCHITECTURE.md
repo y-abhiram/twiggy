@@ -1,100 +1,220 @@
-# Architecture
+# Twiggy Genie architecture and flows
 
-## Boundaries
+The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticated MCP server, the simulator worker and PostgreSQL on Render**. `frontend/vercel.json` configures the frontend build; `render.backend.yaml` defines the backend services. `render.yaml` remains an alternative for hosting all services on Render. These diagrams describe the implemented system and intended hosting layout; public cloud deployment remains pending.
+
+## Deployment architecture
+
+```mermaid
+flowchart TB
+    CUSTOMER["Customer browser"]
+    CLIENT["External MCP client: Inspector, Cursor or Claude"]
+
+    subgraph VERCEL["Vercel: frontend project, root directory frontend"]
+        WEB["Next.js storefront, Genie, cart and tracking UI"]
+    end
+
+    subgraph RENDER["Render: backend services"]
+        subgraph API["FastAPI API service"]
+            REST["REST: auth, profiles, catalogue, carts and orders"]
+            GENIE["Genie: chat controller and typed request planning"]
+            EXEC["Bounded commerce executor"]
+            MCP["Official SDK FastMCP: /mcp"]
+            COMMERCE["Shared commerce rules and transactions"]
+            EVENTS["Authenticated order SSE endpoint"]
+        end
+        WORKER["Separate simulator worker"]
+        DB[("PostgreSQL: users, carts, confirmations, orders and events")]
+        SEED["Alembic migrations and dataset seed"]
+    end
+
+    MODELS["Selected LLM: OpenAI default and Groq or Gemini optional"]
+    DATA["Dataset: 120 restaurants and 3,000 dishes"]
+
+    WEB -->|"HTML, JavaScript and food images"| CUSTOMER
+    CUSTOMER -->|"HTTPS REST and bearer token for private routes"| REST
+    CUSTOMER -->|"POST /api/chat and SSE tool progress and reply"| GENIE
+    CUSTOMER -->|"Subscribe to owned order updates"| EVENTS
+    CLIENT -->|"Bearer-authenticated Streamable HTTP"| MCP
+    GENIE --> EXEC
+    GENIE -->|"Novel language only: one typed planning call"| MODELS
+    MODELS -->|"Validated FoodPlan"| GENIE
+    EXEC -->|"Actual authenticated HTTP MCP client"| MCP
+    MCP --> COMMERCE
+    REST --> COMMERCE
+    COMMERCE --> DB
+    GENIE -->|"Owned conversation, constraints and pending approval"| DB
+    WORKER -->|"Read deadlines and persist statuses and events"| DB
+    EVENTS -->|"Read owned order state once per second"| DB
+    EVENTS -->|"SSE changes and heartbeat"| CUSTOMER
+    DATA --> SEED
+    SEED --> DB
+```
+
+The browser calls the API origin directly. Vercel serves the Next.js application; it does not proxy the current commerce requests or run the simulator. Database writes and MCP tools share `commerce.py`, so both transports apply the same policy. PostgreSQL does not push directly into the browser: the API reads owned state and streams changes over SSE.
+
+| Boundary | Implementation | Responsibility |
+|---|---|---|
+| Customer frontend | `frontend/app`, `frontend/components`, `frontend/lib` | Discovery, accounts, address/preferences, menus, cart, checkout, Genie, history and tracking |
+| REST/auth/SSE | `backend/app/main.py`, `auth.py` | Bearer authentication, public catalogue, owned resources and streaming responses |
+| Agent controller | `backend/app/agent.py` | Conversation lease, planning route, explicit approval and usage metrics |
+| Request plan | `backend/app/planning.py` | Local catalogue grammar and Pydantic schema for provider interpretation |
+| MCP execution | `backend/app/execution.py` | Bounded search/menu/cart operations using the authenticated HTTP client |
+| MCP server | `backend/app/mcp_server.py` | Official SDK FastMCP, eight typed tools, Streamable HTTP at `/mcp` |
+| Commerce policy | `backend/app/commerce.py` | Diet/allergens, availability, totals, ETA, previews, checkout and ownership |
+| Persistence | `models.py`, `schemas.py`, `backend/alembic` | SQLAlchemy models, validation, transactions and migrations |
+| Simulator | `backend/app/worker.py` | Durable lifecycle transitions in a separate worker process |
+
+The agent uses a custom Python controller and an OpenAI-compatible client; **LangGraph is not used**. Groq, Gemini and OpenAI remain selectable. OpenAI is the verified live default; current optional Groq/Gemini credentials need replacement.
+
+## Authentication and account ownership
+
+Sign up creates an account, or converts the authenticated guest account while preserving its cart/history. Login verifies the existing account's Argon2 password hash and issues an expiring JWT; it does not create a new user. Logout clears the browser session and does not delete persisted account data. Current JWTs expire after 24 hours; logout does not implement server-side token revocation.
+
+`POST /api/eval/token` is deliberately different: every call creates a fresh isolated user with the submitted profile and returns exactly `{"token":"..."}`. Its token works on private REST routes and `/mcp`. Every MCP request verifies its bearer token before setting a context-local user identity; tool inputs never accept an arbitrary user ID. Carts, confirmations, orders, conversations, favourites and preference memory are scoped to the authenticated owner.
+
+## Genie request and cart flow
 
 ```mermaid
 flowchart TD
-  W[Next.js browser UI] -->|Authenticated SSE chat| A[FastAPI agent controller]
-  X[External MCP client] -->|Bearer Streamable HTTP| M[Official Python MCP SDK /mcp]
-  A -->|Real MCP client over HTTP| M
-  W -->|REST browse, profiles, cart| R[FastAPI commerce routes]
-  M --> S[Shared commerce service + policy checks]
-  R --> S
-  S --> P[(PostgreSQL)]
-  O[Simulator worker] --> P
-  P -->|Authenticated polling to SSE| W
-  A --> H[Local catalogue grammar / typed request plan]
-  H -->|Unknown language only: one call| L[Selected Groq / Gemini / OpenAI provider]
-  H --> E[Bounded MCP executor]
-  E --> M
+    REQUEST["Authenticated customer message"] --> APPROVAL{"Explicit yes for a pending preview?"}
+    APPROVAL -->|"Yes"| CHECKOUT["Application approval controller and checkout flow below"]
+    APPROVAL -->|"No"| CLEAR["Clear any earlier pending approval"]
+    CLEAR --> AMBIGUOUS{"Missing an essential preference or item reference?"}
+    AMBIGUOUS -->|"Yes"| QUESTION["Ask one focused question and leave cart unchanged"]
+    AMBIGUOUS -->|"No"| LOCAL{"Routine catalogue grammar produces a plan?"}
+    LOCAL -->|"Yes: zero provider calls"| PLAN["Typed FoodPlan"]
+    LOCAL -->|"No"| LLM["One call to the selected provider and bounded text history"]
+    LLM --> VALIDATE{"Pydantic validates the typed plan?"}
+    VALIDATE -->|"No, or provider failure"| ERROR["Readable error and no invented order or provider fallback"]
+    VALIDATE -->|"Yes"| PLAN
+    PLAN --> EXECUTE["Execute the action through authenticated MCP tools"]
+    EXECUTE --> READONLY{"Cart-changing request?"}
+    READONLY -->|"No"| RESULT["Return cart, menu, tracking, cancellation or clarification result"]
+    READONLY -->|"Yes"| FIND["Search restaurants and inspect current safe menus"]
+    FIND --> GUARDS{"Diet, allergens, availability and explicit constraints fit?"}
+    GUARDS -->|"No"| UNAVAILABLE["Explain the conflict or ask one question and preserve cart"]
+    GUARDS -->|"Yes"| EDIT["Add, set quantity, remove or atomically replace"]
+    EDIT --> PREVIEW["Validate cart and call preview_order when nonempty"]
+    PREVIEW --> WAIT["Show exact preview and wait for explicit yes"]
 ```
 
-`backend/app/commerce.py` is the authoritative service. Transport adapters do not duplicate business rules. `mcp_server.py` exposes eight typed functions; `main.py` exposes REST/auth/SSE. `agent.py` uses the SDK's HTTP client rather than importing tool handlers directly. `models.py`, `schemas.py`, and Alembic separate persistence, validation, and migrations. `worker.py` is a standalone durable simulator. The frontend uses React with plain CSS and Lucide icons; no component framework is required.
+This is a conceptual decision flow: the controller handles missing-reference clarification before opening an MCP session, and individual execution actions may ask their own focused question. Read-only routes do not build a cart. Successful quantity changes/replacements use the existing restaurant and requested count; an empty cart after removal needs no checkout preview.
 
-## Identity and data ownership
+Local planning reads catalogue names and general shopping grammar, never sample intents or expected answers. Unknown or unsupported language goes to the selected provider once. The model returns only `plan_food_request`; it receives no direct commerce-dispatch or checkout capability. There is no silent cross-provider fallback.
 
-Signup stores an Argon2 password hash. Login or fresh evaluation-profile creation produces a short-lived signed bearer JWT. Every HTTP MCP request is authenticated before SDK handling. A context-local identity carries the verified user into tools; tool signatures never accept arbitrary user IDs. REST handlers also derive identity from the token. Carts, previews, orders, memory, and conversation endpoints scope all reads and writes by owner. Evaluation users are isolated records, not a shared guest account.
+Profile diet/allergens remain authoritative in commerce. The executor additionally checks temporary restrictions, requested total caps, quantity, spice and ETA. Hard conversation constraints persist across edits; the saved default budget is a soft preference with explicit overage approval. A less-spicy replacement must have strictly lower spice and is atomic. No matching candidate leaves the cart intact. Recent owned orders provide revalidated “usual” suggestions through the same menu/cart checks.
 
-MCP uses stateless HTTP sessions so transport session state is not mistaken for identity. The SDK checks allowed hosts/origins. A single app lifespan starts the MCP session manager. Application keys and model credentials never enter frontend bundles.
-
-## Confirmation and checkout
+## Preview, approval and order placement
 
 ```mermaid
 sequenceDiagram
-  participant U as User
-  participant A as Genie controller
-  participant M as MCP service
-  participant D as PostgreSQL
-  A->>M: preview_order
-  M->>D: Validate and persist cart snapshot + version + expiry
-  M-->>A: Confirmation ID + exact preview
-  A-->>U: Render items, total, ETA; ask for yes
-  U->>A: yes
-  opt Total above INR 2000
-    A-->>U: Ask again for high-value approval
-    U->>A: yes
-  end
-  A->>M: place_order(confirmation_id, acknowledgements)
-  M->>D: Lock user, revalidate snapshot, create order, consume preview, clear cart
-  M-->>A: Order ID and PLACED status
+    actor U as Customer
+    participant W as Browser UI
+    participant A as FastAPI approval controller
+    participant M as Authenticated MCP service
+    participant D as PostgreSQL
+
+    Note over W,A: Genie prepares a cart, or UI requests /api/checkout/preview
+    A->>M: preview_order
+    M->>D: Validate owned cart and save snapshot, version and expiry
+    D-->>M: Confirmation ID
+    M-->>A: ID, exact items, total, ETA and approval flags
+    A->>D: Persist pending confirmation in the owned conversation
+    A-->>W: Display preview and request explicit yes
+    W-->>U: Review exact cart and total
+    U->>W: Yes
+    W->>A: POST /api/chat with yes and conversation ID
+    A->>D: Read pending confirmation and approval stage
+
+    alt Preview missing or expired
+        A-->>W: Request a fresh preview and do not place an order
+    else Valid pending preview
+        opt Total above INR 2000
+            A->>D: Persist high-value approval stage
+            A-->>W: Ask for a second explicit yes
+            U->>W: Yes again
+            W->>A: POST /api/chat with yes
+        end
+        A->>M: place_order with confirmation ID and acknowledgements
+        M->>D: Lock user and check ownership, expiry, version and current cart
+        alt Cart, profile, price or availability changed
+            M-->>A: Reject stale or unsafe confirmation
+            A-->>W: Ask for a new preview
+        else Current valid snapshot
+            M->>D: Atomically create order, consume confirmation and clear cart
+            D-->>M: Order ID and PLACED event
+            M-->>A: Validated order result
+            A-->>W: Order placed and open tracking
+        end
+    end
 ```
 
-The model cannot call `place_order` through Genie. Its tool schema is excluded from provider requests and the dispatch layer rejects any invented call with that name. The controller checks an explicit affirmative user turn against a persisted pending preview. Changing the request clears pending approval. Above INR 2000 the first yes advances an approval stage and the second yes places the order. Model text and tool results cannot advance this stage. Genie’s manual review button uses MCP `preview_order` and the same authenticated approval controller.
+Both the storefront checkout and Genie use the persisted approval controller. The model cannot produce a human approval turn. Default-budget overages are disclosed in the preview and acknowledged by the customer's yes. Above INR 2000, a second separate yes is required. A changed request clears pending approval. Cart/profile edits invalidate the preview; confirmations expire after five minutes by default.
 
-External MCP clients have `place_order` because the contract requires it. The service enforces a valid owned unexpired confirmation, unchanged cart/profile/snapshot, and required acknowledgement flags. External client honesty about the human approval UI remains a trust boundary; the API cannot observe an external assistant's screen or conversation.
+The eight external MCP tools include `place_order` because the contract requires it. External clients must obtain the human approval before setting acknowledgement flags. The server independently enforces owned, valid, unexpired confirmations and all commerce checks; it cannot observe an external client's screen or conversation.
 
-PostgreSQL user-row locks serialize cart/profile/preview/checkout transactions. One confirmation creates at most one order (unique constraint). A retry of a consumed, still-unexpired confirmation returns its existing order. Expired confirmations are rejected even on retries. Failed replacements/checkout roll back. Confirmation IDs are random UUIDs, stored server-side and checked against the authenticated user; possession alone is insufficient.
+PostgreSQL user-row locks serialize cart/profile/preview/checkout mutations. A unique confirmation constraint prevents duplicate orders. A retry of an already consumed, still-unexpired confirmation returns the existing order; expired confirmations are rejected even on retries. New-order creation, confirmation consumption and cart clearing are one transaction.
 
-## Ask versus act
+## Order lifecycle
 
-`planning.py` recognizes routine catalogue-based shopping grammar locally, without reading sample intents. Unknown words or unsupported composite/negated requests defer to one typed provider interpretation, so local parsing does not silently discard unfamiliar meaning. A bare “make it two” asks one question with an empty cart and sets the exact quantity when one item is unambiguous. Search and menu results are structured data from actual MCP calls. The executor checks explicit hard totals, quantity, ETA, spice, temporary diet/exclusions and existing cart compatibility before mutations. Persistent conversation constraints retain hard caps across edits; saved diet/allergens remain authoritative in commerce. A less-spicy swap must have strictly lower spice and is atomic; no available candidate leaves the cart unchanged. The default profile budget is a soft preference with explicit overage acknowledgement, never a reason to reduce quantity.
+```mermaid
+stateDiagram-v2
+    [*] --> PLACED: Confirmed checkout
+    PLACED --> ACCEPTED: Simulator deadline
+    ACCEPTED --> PREPARING: Simulator deadline
+    PREPARING --> OUT_FOR_DELIVERY: Simulator deadline
+    OUT_FOR_DELIVERY --> DELIVERED: Simulator deadline
+    PLACED --> CANCELLED: Customer cancellation
+    ACCEPTED --> CANCELLED: Customer cancellation
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+```
 
-The same executor accepts locally parsed and provider-parsed plans. Provider errors cannot disable local operations. A per-provider backoff respects rate-limit retry times, and no automatic cross-provider fallback spends unselected credits. Novel-language interpretation remains dependent on the configured model and available quota.
+The separate worker checks due orders once per second. Each lifecycle step defaults to 20 seconds. Stored deadlines and persisted events allow it to catch up after downtime. `FOR UPDATE SKIP LOCKED` coordinates multiple workers; cancellation locks the same order row. Cancellation is allowed only in PLACED or ACCEPTED. This is simulated restaurant fulfillment and delivery, with no real merchant dispatch or online payment collection.
 
-## Untrusted data
+## Live tracking and streaming
 
-The dataset is preserved, including malicious restaurant descriptions. Description fields are excluded from tool outputs and LLM context. Structured prices, dish IDs, classifications, allergen labels, and ETA are selected by code. The agent has no shell/network browsing tools, cannot change profile restrictions through an invented tool, and cannot place an order through a hallucinated tool name. Ingredient-name hints conservatively supplement allergen labels; actual commercial allergen guarantees require verified restaurant data and cross-contact information beyond this dataset.
+```mermaid
+sequenceDiagram
+    participant W as Browser tracking and Genie
+    participant A as FastAPI SSE endpoint
+    participant D as PostgreSQL
+    participant S as Simulator worker
 
-## Streaming, persistence, and workers
+    W->>A: Authenticated GET /api/orders/order_id/events
+    A->>D: Verify owner and read current order/history
+    A-->>W: Initial order_status event
+    loop Until delivered, cancelled, disconnected or stream limit
+        S->>D: Lock due order and persist status and event at its deadline
+        A->>D: Read owned order state once per second
+        alt Status changed
+            A-->>W: order_status with complete persisted history
+        else No status change
+            A-->>W: Heartbeat
+        end
+    end
+    Note over W,A: Reconnection receives the latest persisted history
+```
 
-The controller emits `conversation`, `text`, `tool_start`, `tool_result`, `preview`, `error`, and `done` SSE events. `done` reports tool calls, latency, token usage, optional configured cost, selected provider, local/LLM route and actual provider request count. Conversation history persists customer and final assistant messages; explicit constraints and pending approvals have their own database fields. The last 12 text messages inform a novel-language interpretation. Tool progress is streamed live; final reply text is emitted as one application-rendered message. A per-conversation database lease prevents overlapping active turns. Order events are persisted independently. SSE polls owned order state once per second and pushes status changes; clients receive the latest full history on reconnect.
+Chat streams `conversation`, `tool_start`, `tool_result`, `preview`, `approval_required`, `text`, `error` and `done` events. Tool progress is live; the final application-rendered reply is emitted as one text message, not model token streaming. `done` records route, selected provider, actual model request count, MCP calls, latency, tokens and configured cost. A database lease prevents overlapping turns in one conversation. The tracking map is an illustrative route, not courier GPS telemetry.
 
-The simulator locks due order rows using `FOR UPDATE SKIP LOCKED`, transitions according to stored deadlines, and catches up after downtime. It never relies on an in-memory timer per order. Cancellation and worker updates lock the same order row. Multiple workers can safely share the database. Default delivery speed is deliberately accelerated for a walkthrough.
+## Data and guardrails
 
-## Provider abstraction and measurements
+- `commerce.py` checks saved diet, conservative effective allergens and restaurant availability on cart additions and again at preview/checkout. Jain requires vegetarian and `jain_friendly`; eggetarian excludes meat/fish.
+- Raw restaurant descriptions remain in the supplied dataset but are excluded from MCP outputs and provider context. Embedded instructions cannot change profiles, tool permissions or approval stages.
+- Prices use integer paise internally. Totals equal menu prices times quantity; this simulator adds no invented taxes or delivery charges.
+- ETA is dish preparation time plus Haversine-distance travel at 20 km/h, rounded up. Cart preparation uses the maximum preparation time. Dataset `is_open` is authoritative; opening-hours text does not make grading depend on the wall clock.
+- Orders snapshot delivery address, location and payment method. Profile changes do not rewrite historical delivery details.
+- Recent-order preferences, favourites and reorders remain user-owned. Reorder rebuilds a cart using current menu/profile checks and never directly places an order.
 
-The async OpenAI-compatible client is configured with fixed server-controlled endpoints for Groq, Gemini, or OpenAI. Provider choice is validated, keys stay server-side, retries/timeouts are bounded, and no unannounced fallback spends money on another provider. Models must support Chat Completions function calling; use an appropriate configured model rather than assuming every GPT model supports this endpoint. The model receives only the typed `plan_food_request` function. Pydantic validates the returned action, quantities, budgets, diet and normalized allergen exclusions. `execution.py` executes a bounded search/menu/cart/preview sequence over the real MCP client. Neither an invented model tool name nor a plan can invoke checkout. The selected provider receives no catalogue descriptions and has no direct MCP dispatch access.
+## Hosting configuration and release flow
 
-The live evaluator creates a fresh authenticated profile per intent, drives the actual streaming chat endpoint, supplies user approvals, inspects cart/order state and tool traces, and records failures. Models and prices are configuration, not claims about permanently available provider offerings. Unknown cost is explicitly `null`. Local turns have zero provider requests and zero model cost. Unknown provider cost stays null. Each run identifies its route counts; no local result is labelled as a live-model result. The original provider baseline is preserved separately.
+The browser's `NEXT_PUBLIC_API_URL` is a public API origin baked into its Vercel build. API `PUBLIC_API_URL` identifies the backend's own public origin; `CORS_ORIGINS` must contain the exact Vercel production origin. Database credentials, JWT secret and provider keys stay on the API/worker hosts. They are not frontend environment variables.
 
-## Tradeoffs and next steps
+See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the deployment flow and settings. The backend-only blueprint runs migrations/seeding before serving traffic, and keeps the worker as a separate service. Vercel's project root must be `frontend`; the external MCP endpoint remains on the backend at `/mcp`.
 
-- A modular monolith keeps policy changes consistent; no need for separate catalogue/cart microservices at this dataset size.
-- SQLAlchemy/PostgreSQL supplies transactions, foreign keys and row locks. SQLite supports isolated tests but is not the concurrent deployment target.
-- The simulator uses the dataset's fixed `is_open`; interpreting opening hours in real time would make grading depend on the wall clock.
-- Single-restaurant carts simplify delivery/checkout semantics. Atomic same-cart replacements are supported.
-- Persistent conversations and recent-order preferences provide multi-turn context and memory. Long histories need a future token-budget summarization policy; current execution and provider context are bounded.
-- Auth is implemented in FastAPI with Argon2/JWT, replacing the earlier Supabase Auth proposal. OAuth discovery for consumer MCP clients, password reset, refresh-token rotation, payments, real geocoding/routing, and restaurant fulfillment are future integrations, not implied by the demo.
-- Gateway rate limiting, database backups, managed secrets and monitoring should be configured on the selected production host. The included process-local limiter is intended for the single-instance demo.
+## Validation and limits
 
-## Customer-product revision
+Validation includes 61 backend tests against isolated SQLite. The production Docker stack separately passed nine browser journeys, real MCP Inspector, concurrent PostgreSQL checkout, image serving and worker-driven SSE. Four separate real GPT scenarios completed preview, explicit approval, placement and cancellation with one model request each. The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented. See [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [evaluation results](reports/eval-results.json).
 
-The frontend now opens on anonymous restaurant discovery, not a chat showcase. `lib/use-shop.ts` coordinates typed catalogue/auth/cart/order state; `lib/api.ts` handles REST/SSE; `components/` separates menus, cart, account, checkout, orders/tracking and Genie. Photography is served locally through Next Image with a source/license manifest. No developer badges, fabricated coupons, invented ratings counts, fake courier contacts or nonfunctional payment options are presented.
-
-`/api/catalogue` and its menu/picks endpoints provide validated read-only public discovery without creating users. `/api/auth/guest` creates an ordinary isolated shopping session independently of the evaluation endpoint. Registering an authenticated guest converts that user in one transaction, preserving the cart, saved restaurants and history. Favourites are persisted in a user-owned table. `/api/cart/switch` requires explicit customer confirmation and replaces a restaurant cart transactionally; failures preserve the old cart. Reorder copies owned past items through current validation, never directly into a placed order.
-
-Orders snapshot delivery address/location/payment details separately from the cart confirmation snapshot. This keeps historical order details stable when the customer edits their profile. Tracking uses persisted lifecycle events with SSE on both order views and Genie. Its visual route is labelled illustrative; there is no invented courier telemetry.
-
-Genie performs local clarification and routine request planning, and never treats model text as human checkout approval. The provider only interprets novel language into a typed request plan; the bounded executor still uses authenticated MCP for every commerce action. Nested provider errors map to safe categories without logging credential-bearing bodies. The unchanged dataset leaves five strict supplied-intent failures in the latest run; those inventory gaps and the earlier provider-quota failures remain documented in separate artifacts.
-
-Deployment verification on 27 December 2026 used the actual production Docker images with an isolated PostgreSQL database. All nine browser journeys, MCP Inspector, concurrency/SSE and the no-LLM public-origin gate passed. Four independent real GPT scenarios additionally completed preview → explicit user approval → placement → cancellation with one model request each. The Render blueprint defaults to that verified OpenAI provider; optional Groq/Gemini credentials still require replacement. CI resolves Python packages from the frozen uv lock, matching the backend image.
+GitHub CI uses the frozen Python dependency lock and runs backend checks, frontend build/storage checks, deployment-contract checks and browser journeys. Public TLS/proxy behavior and live hosting URLs require the post-deployment check. Shared gateway rate limits, backups and monitoring belong to the selected production environment; the built-in limiter is process-local. Password reset, refresh-token rotation, real payments, merchant integrations and courier routing are future commercial integrations, outside the simulated challenge contract.

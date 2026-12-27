@@ -2,6 +2,8 @@
 
 Repository: https://github.com/y-abhiram/twiggy — verified public, created **2026-12-23 16:57:34 UTC**. Compare that time with your brief-unlock time before submitting; the unlock time is not recorded here. Production verification is complete; cloud deployment and public HTTPS verification remain pending.
 
+For the current Vercel frontend plus Render backend layout, see [architecture diagrams](ARCHITECTURE.md) and the [Vercel deployment flow](VERCEL_DEPLOYMENT.md).
+
 ## Requirement evidence
 
 | Requirement | Implementation and evidence |
