@@ -15,7 +15,7 @@ Unit tests explicitly remove local cloud credentials and reset cooldowns. The pr
 ## Behavior and limits
 
 - SDK retries are disabled; a request tries at most three configured providers sequentially.
-- HTTP 429 handles rate/quota exhaustion. HTTP 400/401/403/404 can mark credentials/model unavailable and try the next configured provider. Other transport errors, malformed plans and commerce operations are not retried across providers.
+- HTTP 429 handles rate/quota exhaustion. HTTP 400/401/403/404 can mark credentials/model unavailable and try the next configured provider. The later live-fix release also allows HTTP 5xx and SDK connection/time-out errors to activate backups. Malformed plans and commerce operations are not retried across providers.
 - Missing keys and active cooldowns make no network request. Cooldown identity includes provider, model and an unexported credential fingerprint. Cooldowns are per process, not a shared global admission limiter.
 - Retry-After accepts numeric seconds or an HTTP date. Default cooldown is 60 seconds; supported delays are bounded from one second to one day.
 - Live SSE emits `provider_fallback` and `provider_selected`. The actual-provider notice is saved with the assistant message and restored in conversation history.

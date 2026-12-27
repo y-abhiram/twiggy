@@ -53,4 +53,4 @@ TWIGGY_API_URL=https://YOUR-APP.vercel.app python scripts/check_runtime.py
 python scripts/eval.py --base-url https://YOUR-APP.vercel.app --limit 40
 ```
 
-A public Vercel build, platform routing/TLS behavior, public evaluator access, marketplace connectivity and production daemon/quota checks have **not** been performed here. Existing cloud resources were not modified. No new hosting service or paid subscription was created.
+The preparation above describes earlier local evidence. Public Vercel verification was subsequently performed on 27 December 2026; see [live deployment verification](LIVE_VERIFICATION.md). No new hosting service or paid subscription was created.

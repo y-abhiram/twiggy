@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-27T16:37:13.745335+00:00",
+  "api_url": "https://twiggyy.vercel.app",
+  "web_url": "https://twiggyy.vercel.app",
+  "all_passed": true,
+  "llm_requests": 0,
+  "checks": [
+    {
+      "name": "api_database_health",
+      "passed": true
+    },
+    {
+      "name": "browser_cors_preflight",
+      "passed": true
+    },
+    {
+      "name": "fresh_eval_users_all_diets_and_bearer_auth",
+      "passed": true
+    },
+    {
+      "name": "frontend_assets_and_compiled_api_origin",
+      "passed": true
+    },
+    {
+      "name": "production_food_image_serving",
+      "passed": true
+    },
+    {
+      "name": "eight_typed_mcp_tools_full_order_flow_and_isolation",
+      "passed": true
+    }
+  ]
+}

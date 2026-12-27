@@ -1,0 +1,189 @@
+{
+  "checked_at": "2026-12-27T16:36:46.509147+00:00",
+  "base_url": "https://twiggyy.vercel.app",
+  "any_provider_working": true,
+  "total_scenarios": 3,
+  "successful_scenarios": 1,
+  "results": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "scenario": "delegated_supper",
+      "request": "Please arrange a comforting vegetarian supper with total spending capped at eight hundred rupees. Choose for me.",
+      "success": false,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": false,
+        "explicit_budget": false,
+        "diet": false,
+        "allergen": false,
+        "waited_for_approval": true
+      },
+      "errors": [
+        {
+          "code": "PROVIDER_UNAVAILABLE",
+          "http_status": 401,
+          "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus."
+        }
+      ],
+      "usage": {
+        "conversation_id": "7f17797a-0580-4dae-9122-684493410780",
+        "tool_calls": 0,
+        "latency_ms": 8144,
+        "route": "llm",
+        "requested_provider": "groq",
+        "actual_provider": null,
+        "provider": "groq",
+        "fallback_used": false,
+        "provider_attempts": [
+          {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "status": "unavailable",
+            "requests": 1,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": null,
+            "error_type": "AuthenticationError",
+            "http_status": 401,
+            "error_code": "PROVIDER_UNAVAILABLE"
+          }
+        ],
+        "llm_requests": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "known_cost_usd": 0,
+        "cost_usd": null
+      },
+      "assistant": "",
+      "tools": [],
+      "followup_usage": []
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "scenario": "delegated_supper",
+      "request": "Please arrange a comforting vegetarian supper with total spending capped at eight hundred rupees. Choose for me.",
+      "success": false,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": false,
+        "explicit_budget": false,
+        "diet": false,
+        "allergen": false,
+        "waited_for_approval": true
+      },
+      "errors": [
+        {
+          "code": "PROVIDER_UNAVAILABLE",
+          "http_status": 400,
+          "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus."
+        }
+      ],
+      "usage": {
+        "conversation_id": "fd1f8371-153c-4910-9065-f419da95bc48",
+        "tool_calls": 0,
+        "latency_ms": 8086,
+        "route": "llm",
+        "requested_provider": "gemini",
+        "actual_provider": null,
+        "provider": "gemini",
+        "fallback_used": false,
+        "provider_attempts": [
+          {
+            "provider": "gemini",
+            "model": "gemini-3.1-flash-lite",
+            "status": "unavailable",
+            "requests": 1,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": null,
+            "error_type": "BadRequestError",
+            "http_status": 400,
+            "error_code": "PROVIDER_UNAVAILABLE"
+          }
+        ],
+        "llm_requests": 1,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "known_cost_usd": 0,
+        "cost_usd": null
+      },
+      "assistant": "",
+      "tools": [],
+      "followup_usage": []
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "scenario": "delegated_supper",
+      "request": "Please arrange a comforting vegetarian supper with total spending capped at eight hundred rupees. Choose for me.",
+      "success": true,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": true,
+        "explicit_budget": true,
+        "diet": true,
+        "allergen": true,
+        "waited_for_approval": true,
+        "placed_after_approval": true,
+        "approval_without_provider_call": true,
+        "cancelled_test_order": true
+      },
+      "errors": [],
+      "usage": {
+        "conversation_id": "1ba546ac-13b4-49b8-8cbd-caae5c41f1bb",
+        "tool_calls": 5,
+        "latency_ms": 29295,
+        "route": "llm",
+        "requested_provider": "openai",
+        "actual_provider": "openai",
+        "provider": "openai",
+        "fallback_used": false,
+        "provider_attempts": [
+          {
+            "provider": "openai",
+            "model": "gpt-4.1-mini",
+            "status": "succeeded",
+            "requests": 1,
+            "input_tokens": 704,
+            "output_tokens": 18,
+            "cost_usd": null
+          }
+        ],
+        "llm_requests": 1,
+        "input_tokens": 704,
+        "output_tokens": 18,
+        "known_cost_usd": 0,
+        "cost_usd": null
+      },
+      "assistant": "Your cart is ready: ₹343, approximately 50 minutes. Review the preview and reply “yes” to confirm.",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ],
+      "followup_usage": [
+        {
+          "conversation_id": "1ba546ac-13b4-49b8-8cbd-caae5c41f1bb",
+          "tool_calls": 1,
+          "latency_ms": 8048,
+          "route": "local",
+          "requested_provider": "openai",
+          "actual_provider": null,
+          "provider": "openai",
+          "fallback_used": false,
+          "provider_attempts": [],
+          "llm_requests": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "known_cost_usd": 0,
+          "cost_usd": 0
+        }
+      ]
+    }
+  ]
+}

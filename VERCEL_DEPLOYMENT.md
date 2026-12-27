@@ -137,3 +137,5 @@ If API initialization fails, the Vercel image now serves HTTP 503 from `/api/hea
 ### Automatic production-domain recognition
 
 The API adds exact origins from Vercel's server-provided `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL` to its browser CORS and MCP Host/Origin allowlists. This keeps the live production and generated deployment domains usable even if a manually entered origin still points to localhost or a previous project. No wildcard origins or incoming request headers are trusted. Custom domains not reported by the platform should still be configured explicitly. See [Vercel system variables](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+Current public verification and known provider/device limitations are recorded in [live verification](reports/LIVE_VERIFICATION.md). OpenAI completed a live order flow; Groq returned 401 and Gemini returned 400 with the deployed settings on 27 December 2026. Replace the affected server-side Production settings and redeploy; never put provider keys in `NEXT_PUBLIC_*` variables.
