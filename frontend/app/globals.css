@@ -6222,3 +6222,5 @@ img {
   .shared-members small { width:100%; margin-left:0; }
   .voice-options { gap:8px; }
 }
+
+.provider-notice { margin-bottom: 8px; padding: 8px 10px; color: var(--green); background: var(--cream); border-radius: 8px; font-size: 12px; line-height: 1.5; }

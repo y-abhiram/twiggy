@@ -53,10 +53,11 @@ Set these environment variables for **Production**. Replace `YOUR-APP.vercel.app
 | `DB_POOL_SIZE` | `2` |
 | `DB_MAX_OVERFLOW` | `0` |
 | `EVAL_ENABLED` | `true` for grading |
+| `LLM_FALLBACK_ENABLED` | `true` to activate configured backups automatically |
 | `LLM_PROVIDER` | `openai`, or another provider with a working key |
 | `OPENAI_API_KEY` | Your server-side key, if using OpenAI |
 
-Groq and Gemini are optional: add their server-side keys and model settings when you have valid credentials. Routine shopping, common Hinglish, shared carts and time suggestions require no LLM key. Optional `OPENMETEO_API_KEY` enables a subscribed commercial weather endpoint. Keep `PORT` unset so the API uses port 80. Do not import the whole local `.env`: it contains localhost settings that do not apply here.
+To enable all three providers, add `OPENAI_API_KEY`, `GEMINI_API_KEY` and `GROQ_API_KEY` as server-side Production variables. Keep `LLM_PROVIDER=openai` (or select a preferred provider in chat) and `LLM_FALLBACK_ENABLED=true`, then redeploy. The preferred provider is tried first; unavailable/rate-limited providers can fall back to configured backups, once each. The UI shows the actual provider. All providers need valid credentials and available quota; a backup may incur its own usage cost. Model names remain configurable through `OPENAI_MODEL`, `GEMINI_MODEL` and `GROQ_MODEL`. Defaults are `gpt-4.1-mini`, `gemini-3.1-flash-lite` and `openai/gpt-oss-20b`, respectively. If you previously imported older model settings, update those overrides too. The current [Gemini model documentation](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) and [Groq model list](https://console.groq.com/docs/models) list these backup models; access and quota still depend on your account. Routine shopping, common Hinglish, shared carts and time suggestions require no LLM key. Optional `OPENMETEO_API_KEY` enables a subscribed commercial weather endpoint. Keep `PORT` unset so the API uses port 80. Do not import the whole local `.env`: it contains localhost settings that do not apply here.
 
 To generate a JWT secret locally:
 

@@ -20,7 +20,7 @@ flowchart LR
     V -->|"UI, JavaScript and images"| U
     U -->|"REST and authenticated chat/SSE"| A
     A -->|"Agent commerce actions over HTTP"| M
-    A -->|"One typed planning call when needed"| L
+    A -->|"Bounded typed planning when needed"| L
     A -->|"REST commerce and owned state"| D
     M -->|"Shared commerce rules"| D
     W -->|"Persist delivery status/events"| D
@@ -55,7 +55,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed flow diagrams. The new [Verc
 - **Shared carts:** use Group order or Order with friends from a restaurant, create a cart and share its link. Friends explicitly join with their own session and add their own contributions. Invitations expire after 24 hours and the host can rotate them. Up to 12 members share one restaurant in one city. Each item must satisfy every member’s current diet and allergens; those profiles remain private. Personal carts remain separate until the host explicitly replaces theirs. The host freezes the shared cart, reviews the normal preview and confirms the order. Reopening invalidates that preview. Only the host owns the resulting order and sees its address/details; members see group status. This is a shared cart with host checkout, not split payments.
 - **Right-now suggestions:** real, open menu items are ranked for breakfast, lunch, snacks, dinner or late night in India time. “Use city weather” optionally adds current Open-Meteo conditions using only the city’s centre coordinates. No delivery address, precise GPS or profile is sent to the weather service. Cached weather has a four-second request limit and failures fall back to time-based picks. No LLM call is needed. Weather attribution is visible in the interface. The keyless service is for this non-commercial challenge demo; for commercial use set `OPENMETEO_API_KEY` from an appropriate subscription. See [Open-Meteo terms](https://open-meteo.com/en/terms).
 
-Current Vercel preparation: **88 backend tests, 16 browser journeys, 6 storage tests**, a production frontend build, three PostgreSQL shared-cart edit/freeze races followed by actual MCP checkout, and a live city-weather response. Browser speech events are simulated in automation; a physical microphone and device voice still need a manual smoke test. See [Vercel verification](reports/VERCEL_VERIFICATION.md) and the earlier [bonus verification](reports/BONUS_VERIFICATION.md).
+Current provider-fallback release: **103 backend tests, 17 browser journeys, 6 storage tests**, a production frontend build, three PostgreSQL shared-cart edit/freeze races followed by actual MCP checkout, and a live city-weather response. Browser speech events are simulated in automation; a physical microphone and device voice still need a manual smoke test. See [Vercel verification](reports/VERCEL_VERIFICATION.md) and the earlier [bonus verification](reports/BONUS_VERIFICATION.md).
 
 The supplied dataset contains **no images**. Local photos are licensed Pexels photographs used as representative serving imagery, not verified images from the dataset restaurants. Credits and license links are in `frontend/public/food/sources.json` and the app’s Photo credits dialog.
 
@@ -89,18 +89,20 @@ Set provider credentials in the root `.env` and restart the launcher:
 ```dotenv
 LLM_PROVIDER=openai
 GROQ_API_KEY=
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-20b
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.1-flash-lite
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4.1-mini
 ```
 
-Genie uses a **hybrid route**. Common dish/cuisine/budget requests, quantity edits, safer swaps, previews, confirmations, tracking and cancellation run locally through the actual authenticated MCP endpoint. They require **zero provider calls**. The parser uses catalogue names and general shopping grammar; it does not read evaluation intents or expected answers. Unknown language goes to the provider selected in the dropdown for **one typed interpretation call**, followed by the same bounded MCP executor. The provider cannot execute checkout. Explicit cart constraints are persisted across turns. Tool progress streams over SSE; the final customer reply is an application-rendered message.
+Genie uses a **hybrid route**. Common dish/cuisine/budget requests, quantity edits, safer swaps, previews, confirmations, tracking and cancellation run locally through the actual authenticated MCP endpoint. They require **zero provider calls**. The parser uses catalogue names and general shopping grammar; it does not read evaluation intents or expected answers. Unknown language goes to the provider selected in the dropdown for a typed interpretation call. If that provider is rate limited or unavailable, configured backups are tried sequentially, with at most one request per provider (three total). A validated plan then uses the same bounded MCP executor. The provider cannot execute checkout. Explicit cart constraints are persisted across turns. Tool progress streams over SSE; the final customer reply is an application-rendered message.
 
-Quota/authentication failures on complex requests are reported clearly and temporarily back off that provider. They do not block browsing, routine chat or manual ordering, and do not silently spend another provider's credits.
+Automatic fallback is enabled by `LLM_FALLBACK_ENABLED=true`. The selected provider remains the first choice; remaining configured providers follow OpenAI → Gemini → Groq order, excluding the first choice. Missing keys are skipped. HTTP 429/quota limits and unavailable credentials/models trigger a visible backup attempt; cooldowns respect `Retry-After`. All providers failing produces an explicit error and preserves the cart. Invalid plans, transport failures and commerce actions are not replayed on another provider. Browse/manual/routine ordering and confirmation turns still use zero model requests.
 
-Keys stay on the server. Model names are configurable and must support Chat Completions function calling. Provider failures have explicit error categories; a configured key is not claimed to be valid just because it exists. On 27 December 2026, OpenAI GPT-4.1 mini passed live complex-language order/approval/cancellation checks from the production container. The earlier quota exhaustion is retained in the historical baseline. The supplied Groq/Gemini credentials still fail provider checks; replace those keys before using those selections. The deployment blueprint defaults to OpenAI. No secret values are recorded in this repository.
+Add `OPENAI_API_KEY`, `GEMINI_API_KEY` and `GROQ_API_KEY` in Vercel's **server-side Production environment variables**, then redeploy. Each provider needs valid credentials and available quota. Keep `LLM_PROVIDER=openai` for the default primary, or choose the preferred provider from the chat dropdown. Backups can consume their own quota/balance. The chat shows the provider actually used without changing the preferred selection. `done` reports requested/actual provider, attempt statuses, total requests and per-provider usage. Failed-request cost stays unknown; known token costs are reported separately using the actual provider's rates. The cooldown is per process and resets on deployment; it is not a shared global rate limiter. Disable fallback globally with `LLM_FALLBACK_ENABLED=false` or for a diagnostic request with `allow_fallback=false`.
+
+Keys stay on the server. Model names are configurable and must support Chat Completions function calling. Provider failures have explicit error categories; a configured key is not claimed to be valid just because it exists. On 27 December 2026, OpenAI GPT-4.1 mini passed live complex-language order/approval/cancellation checks from the production container. The earlier quota exhaustion is retained in the historical baseline. Earlier Groq/Gemini credentials failed verification; keys added to the new Vercel deployment need a fresh provider check. The deployment blueprint defaults to OpenAI. No secret values are recorded in this repository.
 
 ## Required evaluator contract
 
@@ -166,7 +168,7 @@ Genie does not expose `place_order` to the model. An authenticated human yes aft
 - The separate worker drives `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`. Transitions are persisted, lock-safe and catch up after a restart. Default: 20 seconds per step.
 - Authenticated SSE pushes changes to tracking views and chat. The map is an explicitly illustrative overview, not a fabricated courier GPS location.
 - Saved order preferences are revalidated before suggestions/reorders. Historical delivery addresses and payment method are snapshotted with orders.
-- Generic meal requests and quantity edits without an item reference trigger one focused question in code. Routine requests use the local planner; novel language uses one typed provider call. Every plan executes through MCP and the same safety/approval boundaries.
+- Generic meal requests and quantity edits without an item reference trigger one focused question in code. Routine requests use the local planner; novel language uses bounded typed planning with configured provider backups. Every plan executes through MCP and the same safety/approval boundaries.
 
 ## Tests and live evaluations
 
@@ -234,7 +236,7 @@ The earlier live-provider baseline is preserved in [eval-llm-baseline.json](repo
 ```
 <!-- EVAL_RESULTS_END -->
 
-See [Vercel verification](reports/VERCEL_VERIFICATION.md) for the latest 88 backend / 16 browser / 6 storage checks, [reports/VALIDATION.md](reports/VALIDATION.md) for earlier core evidence, and [SUBMISSION.md](SUBMISSION.md) for the requirement checklist.
+See [fallback verification](reports/FALLBACK_VERIFICATION.md) for the latest 103 backend / 17 browser / 6 storage checks, [Vercel verification](reports/VERCEL_VERIFICATION.md) for the earlier hosting preparation, [reports/VALIDATION.md](reports/VALIDATION.md) for earlier core evidence, and [SUBMISSION.md](SUBMISSION.md) for the requirement checklist.
 
 ## Deploying
 

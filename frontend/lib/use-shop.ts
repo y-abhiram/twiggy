@@ -448,6 +448,8 @@ export function useShop() {
         }),
         (event, data) => {
           if (event === "conversation") setConversation(data.conversation_id);
+          if (event === "provider_fallback" || event === "provider_selected")
+            update((m) => ({ ...m, providerNotice: String(data.message) }));
           if (event === "text")
             update((m) => ({ ...m, text: m.text + data.delta }));
           if (event === "tool_start")
@@ -567,7 +569,11 @@ export function useShop() {
   async function loadConversation(id: string) {
     if (chatBusy) return;
     const d = await request<{
-      messages: { role: "user" | "assistant"; content: string }[];
+      messages: {
+        role: "user" | "assistant";
+        content: string;
+        provider_notice?: string | null;
+      }[];
       preview: Preview | null;
     }>(`/api/conversations/${id}`, token);
     setMessages(
@@ -575,6 +581,7 @@ export function useShop() {
         id: crypto.randomUUID(),
         role: m.role,
         text: m.content,
+        providerNotice: m.provider_notice || undefined,
         traces: [],
       })),
     );

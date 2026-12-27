@@ -86,7 +86,12 @@ async def test_missing_provider_has_explicit_error_not_fake_success(client, auth
     monkeypatch.setattr(agent, "mcp_client", connection)
     monkeypatch.setattr(settings(), "groq_api_key", "")
     events = await collect(
-        user_id, token, ChatInput(message="Surprise me with a nostalgic regional feast", provider="groq"), cid
+        user_id,
+        token,
+        ChatInput(
+            message="Surprise me with a nostalgic regional feast", provider="groq", allow_fallback=False
+        ),
+        cid,
     )
     assert any(e["event"] == "error" and "not configured" in e["data"]["message"] for e in events)
     assert not mock.calls

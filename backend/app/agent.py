@@ -13,17 +13,11 @@ from .config import settings
 from .db import SessionLocal
 from .models import Conversation, Confirmation, CartItem, Order
 from .commerce import user_for, memory, CommerceError
-from .planning import FoodPlan, local_plan, PLANNER_INSTRUCTIONS
+from .planning import local_plan
 from .execution import Execution
 from .language import normalize_hinglish, localize
 
-PROVIDERS = {
-    "groq": ("https://api.groq.com/openai/v1", "groq_api_key", "groq_model"),
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini_api_key", "gemini_model"),
-    "openai": ("https://api.openai.com/v1", "openai_api_key", "openai_model"),
-}
-# Avoid repeated requests to a provider that has already rejected this process.
-_provider_backoff = {}
+from .provider_routing import PROVIDERS, PlannerRouter, RoutingError, failure_details
 
 
 def providers():
@@ -146,51 +140,13 @@ def clarification_question(text: str, has_cart: bool) -> str | None:
     return None
 
 
-def failure_details(exc: BaseException) -> dict:
-    leaves = []
-
-    def visit(error):
-        children = getattr(error, "exceptions", None)
-        if children:
-            for child in children:
-                visit(child)
-        else:
-            leaves.append(error)
-
-    visit(exc)
-    limited = next((e for e in leaves if getattr(e, "status_code", None) == 429), None)
-    if limited:
-        response = getattr(limited, "response", None)
-        header = response.headers.get("retry-after") if response is not None else None
-        try:
-            retry_after = max(1, int(float(header))) if header else 60
-        except (ValueError, TypeError):
-            retry_after = 60
-        return {
-            "code": "PROVIDER_RATE_LIMITED",
-            "retry_after": retry_after,
-            "message": "This assistant provider has reached its request limit. Please try later or choose another provider.",
-        }
-    if any(getattr(e, "status_code", None) in (400, 401, 403) for e in leaves):
-        return {
-            "code": "PROVIDER_UNAVAILABLE",
-            "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus.",
-        }
-    return {
-        "code": "ASSISTANT_UNAVAILABLE",
-        "message": "Genie couldn’t finish that request. Please try again or browse the menus.",
-    }
-
-
 async def run_agent(user_id, token, request, conversation_id):
     disconnected = False
     started = time.perf_counter()
     calls = 0
-    input_tokens = output_tokens = 0
     provider = request.provider or settings().llm_provider
     route = "local"
-    llm_requests = 0
-    usage_received = False
+    router = PlannerRouter(provider, AsyncOpenAI, request.allow_fallback)
     with SessionLocal() as db:
         convo = db.get(Conversation, conversation_id)
         messages = list(convo.messages)
@@ -276,54 +232,14 @@ async def run_agent(user_id, token, request, conversation_id):
             plan = local_plan(request.message, has_cart)
             if plan is None:
                 route = "llm"
-                s = settings()
-                base, key_field, model_field = PROVIDERS[provider]
-                key = getattr(s, key_field)
-                if not key:
-                    yield {
-                        "event": "error",
-                        "data": {
-                            "code": "PROVIDER_UNAVAILABLE",
-                            "message": f"{provider} is not configured. Routine dish searches, cart changes and tracking still work. For complex requests, add {key_field.upper()} to .env and restart the API.",
-                        },
-                    }
-                    return
-                blocked = _provider_backoff.get(provider)
-                if blocked and blocked[0] > time.time():
-                    yield {"event": "error", "data": blocked[1]}
-                    return
-                # One typed interpretation call; execution and approvals stay in application code.
                 history = [
                     {"role": m["role"], "content": m["content"]}
                     for m in messages[-12:]
                     if m.get("role") in ("user", "assistant") and m.get("content")
                 ]
-                async with AsyncOpenAI(api_key=key, base_url=base, timeout=35, max_retries=0) as client:
-                    llm_requests += 1
-                    response = await client.chat.completions.create(
-                        model=getattr(s, model_field),
-                        messages=[{"role": "system", "content": PLANNER_INSTRUCTIONS}, *history],
-                        tools=[
-                            {
-                                "type": "function",
-                                "function": {
-                                    "name": "plan_food_request",
-                                    "description": "Extract the food request; the application validates and executes it.",
-                                    "parameters": FoodPlan.model_json_schema(),
-                                },
-                            }
-                        ],
-                        tool_choice={"type": "function", "function": {"name": "plan_food_request"}},
-                        temperature=0,
-                    )
-                    if response.usage:
-                        usage_received = True
-                        input_tokens = response.usage.prompt_tokens
-                        output_tokens = response.usage.completion_tokens
-                    tool_calls = response.choices[0].message.tool_calls or []
-                    if len(tool_calls) != 1 or tool_calls[0].function.name != "plan_food_request":
-                        raise ValueError("Provider did not return a typed food plan")
-                    plan = FoodPlan.model_validate_json(tool_calls[0].function.arguments)
+                async for event in router.stream(history):
+                    yield event
+                plan = router.plan
             executor = Execution(session, result_data, profile, preferences, recent_orders, policy)
             try:
                 async for event in executor.stream(plan):
@@ -333,7 +249,7 @@ async def run_agent(user_id, token, request, conversation_id):
             finally:
                 calls += executor.calls
             executor.text = localize(executor.text, request.language)
-            messages.append({"role": "assistant", "content": executor.text})
+            messages.append({"role": "assistant", "content": executor.text, "provider_notice": router.notice})
             next_policy = policy
             if plan.action in ("order", "quantity", "replace") and executor.preview:
                 next_policy = plan.model_dump(
@@ -352,9 +268,7 @@ async def run_agent(user_id, token, request, conversation_id):
     except Exception as exc:
         import logging
 
-        detail = failure_details(exc)
-        if route == "llm" and detail["code"] in ("PROVIDER_RATE_LIMITED", "PROVIDER_UNAVAILABLE"):
-            _provider_backoff[provider] = (time.time() + detail.get("retry_after", 60), detail)
+        detail = exc.detail if isinstance(exc, RoutingError) else failure_details(exc)
         logging.getLogger(__name__).warning("Agent turn failed: %s (%s)", detail["code"], type(exc).__name__)
         yield {"event": "error", "data": detail}
     finally:
@@ -363,29 +277,13 @@ async def run_agent(user_id, token, request, conversation_id):
             if convo:
                 convo.busy_until = 0
         if not disconnected:
-            cost = 0.0 if not llm_requests else None
-            input_price = getattr(settings(), f"{provider}_input_price_per_million")
-            output_price = getattr(settings(), f"{provider}_output_price_per_million")
-            if provider == settings().llm_provider:
-                input_price = (
-                    input_price if input_price is not None else settings().llm_input_price_per_million
-                )
-                output_price = (
-                    output_price if output_price is not None else settings().llm_output_price_per_million
-                )
-            if usage_received and input_price is not None and output_price is not None:
-                cost = (input_tokens * input_price + output_tokens * output_price) / 1_000_000
             yield {
                 "event": "done",
                 "data": {
                     "conversation_id": conversation_id,
                     "tool_calls": calls,
                     "latency_ms": round((time.perf_counter() - started) * 1000),
-                    "input_tokens": input_tokens,
-                    "output_tokens": output_tokens,
-                    "cost_usd": cost,
-                    "provider": provider,
                     "route": route,
-                    "llm_requests": llm_requests,
+                    **router.metrics(),
                 },
             }

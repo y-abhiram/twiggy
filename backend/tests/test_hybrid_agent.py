@@ -210,3 +210,32 @@ def test_local_allergen_lists_are_complete_and_uncertain_wording_defers():
     ]
     assert local_plan("chinese food soy allergy") is None
     assert local_plan("vegetarian food without onion") is None
+
+
+async def test_rate_limit_fallback_previews_once_and_approval_uses_no_model(client, hybrid, monkeypatch):
+    from test_provider_routing import factory, Limited, response
+    from app import provider_routing
+
+    send, headers, cid = hybrid
+    monkeypatch.setattr(settings(), "groq_api_key", "fake-groq")
+    monkeypatch.setattr(settings(), "openai_api_key", "fake-openai")
+    monkeypatch.setattr(provider_routing, "_provider_backoff", {})
+    calls = []
+    monkeypatch.setattr(
+        agent, "AsyncOpenAI", factory({"groq": Limited("private"), "openai": response()}, calls)
+    )
+    events = await send("A comforting supper evocative of childhood")
+    assert calls == ["groq", "openai"]
+    assert len([e for e in events if e["event"] == "preview"]) == 1
+    assert events[-1]["data"]["provider"] == "openai"
+    assert events[-1]["data"]["fallback_used"]
+    assert client.get("/api/orders", headers=headers).json()["orders"] == []
+    with SessionLocal() as db:
+        assert (
+            db.get(Conversation, cid).messages[-1]["provider_notice"]
+            == "Groq is unavailable; using OpenAI for this request."
+        )
+    approved = await send("yes")
+    assert approved[-1]["data"]["llm_requests"] == 0
+    assert len(client.get("/api/orders", headers=headers).json()["orders"]) == 1
+    assert calls == ["groq", "openai"]

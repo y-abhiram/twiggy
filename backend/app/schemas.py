@@ -169,6 +169,7 @@ class OrderOut(BaseModel):
 
 
 class ChatInput(BaseModel):
+    allow_fallback: bool = True
     language: Literal["en", "hinglish"] = "en"
     message: str = Field(min_length=1, max_length=4000)
     conversation_id: str | None = None

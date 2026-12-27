@@ -35,7 +35,7 @@ flowchart TB
     CUSTOMER <--> SPEECH
     REST --> COMMERCE
     GENIE --> EXEC
-    GENIE -->|"One typed call when required"| MODELS
+    GENIE -->|"Typed planning; one attempt per provider"| MODELS
     EXEC -->|"Authenticated loopback HTTP on port 80"| MCP
     MCP --> COMMERCE
     COMMERCE --> DB
@@ -60,6 +60,7 @@ The agent's MCP connection remains actual bearer-authenticated HTTP inside its A
 | Customer frontend | `frontend/app`, `frontend/components`, `frontend/lib` | Discovery, accounts, address/preferences, menus, cart, checkout, Genie, history and tracking |
 | REST/auth/SSE | `backend/app/main.py`, `auth.py` | Bearer authentication, public catalogue, owned resources and streaming responses |
 | Agent controller | `backend/app/agent.py` | Conversation lease, planning route, explicit approval and usage metrics |
+| Provider routing | `backend/app/provider_routing.py` | Preferred-provider-first fallback, bounded attempts, key/model-specific cooldowns and actual-provider usage/cost accounting |
 | Request plan | `backend/app/planning.py` | Local catalogue grammar and Pydantic schema for provider interpretation |
 | MCP execution | `backend/app/execution.py` | Bounded search/menu/cart operations using the authenticated HTTP client |
 | MCP server | `backend/app/mcp_server.py` | Official SDK FastMCP, eight typed tools, Streamable HTTP at `/mcp` |
@@ -71,7 +72,7 @@ The agent's MCP connection remains actual bearer-authenticated HTTP inside its A
 | Shared orders | `backend/app/groups.py`, `frontend/components/group-orders.tsx` | Membership, owned contributions, all-member safety and host-only cart freeze |
 | Context suggestions | `backend/app/suggestions.py`, `frontend/components/context-picks.tsx` | IST meal ranking, optional cached city weather and deterministic failure fallback |
 
-The agent uses a custom Python controller and an OpenAI-compatible client; **LangGraph is not used**. Groq, Gemini and OpenAI remain selectable. OpenAI is the verified live default; current optional Groq/Gemini credentials need replacement.
+The agent uses a custom Python controller and an OpenAI-compatible client; **LangGraph is not used**. Groq, Gemini and OpenAI remain selectable. OpenAI is the verified live default; newly configured Groq/Gemini credentials require live verification.
 
 ## Authentication and account ownership
 
@@ -90,9 +91,13 @@ flowchart TD
     AMBIGUOUS -->|"Yes"| QUESTION["Ask one focused question and leave cart unchanged"]
     AMBIGUOUS -->|"No"| LOCAL{"Routine catalogue grammar produces a plan?"}
     LOCAL -->|"Yes: zero provider calls"| PLAN["Typed FoodPlan"]
-    LOCAL -->|"No"| LLM["One call to the selected provider and bounded text history"]
-    LLM --> VALIDATE{"Pydantic validates the typed plan?"}
-    VALIDATE -->|"No, or provider failure"| ERROR["Readable error and no invented order or provider fallback"]
+    LOCAL -->|"No"| LLM["Current provider: one attempt with bounded history"]
+    LLM --> LIMITED{"Rate limited or unavailable?"}
+    LIMITED -->|"Yes"| BACKUP{"Configured, untried backup available?"}
+    BACKUP -->|"Yes: visible fallback, at most three providers"| LLM
+    BACKUP -->|"No"| ERROR["Readable error; preserve cart"]
+    LIMITED -->|"No"| VALIDATE{"Pydantic validates the typed plan?"}
+    VALIDATE -->|"No"| ERROR
     VALIDATE -->|"Yes"| PLAN
     PLAN --> EXECUTE["Execute the action through authenticated MCP tools"]
     EXECUTE --> READONLY{"Cart-changing request?"}
@@ -107,7 +112,7 @@ flowchart TD
 
 This is a conceptual decision flow: the controller handles missing-reference clarification before opening an MCP session, and individual execution actions may ask their own focused question. Read-only routes do not build a cart. Successful quantity changes/replacements use the existing restaurant and requested count; an empty cart after removal needs no checkout preview.
 
-Local planning reads catalogue names and general shopping grammar, never sample intents or expected answers. Unknown or unsupported language goes to the selected provider once. The model returns only `plan_food_request`; it receives no direct commerce-dispatch or checkout capability. There is no silent cross-provider fallback.
+Local planning reads catalogue names and general shopping grammar, never sample intents or expected answers. Unknown language starts with the selected provider. The routing layer can try configured backups when that provider is rate limited or unavailable, at most once each. The model returns only `plan_food_request`; it receives no direct commerce-dispatch or checkout capability. Fallback emits visible `provider_fallback` / `provider_selected` events and never retries an invalid plan or an executed commerce action.
 
 Profile diet/allergens remain authoritative in commerce. The executor additionally checks temporary restrictions, requested total caps, quantity, spice and ETA. Hard conversation constraints persist across edits; the saved default budget is a soft preference with explicit overage approval. A less-spicy replacement must have strictly lower spice and is atomic. No matching candidate leaves the cart intact. Recent owned orders provide revalidated “usual” suggestions through the same menu/cart checks.
 
@@ -203,7 +208,7 @@ sequenceDiagram
     Note over W,A: Reconnection receives the latest persisted history
 ```
 
-Chat streams `conversation`, `tool_start`, `tool_result`, `preview`, `approval_required`, `text`, `error` and `done` events. Tool progress is live; the final application-rendered reply is emitted as one text message, not model token streaming. `done` records route, selected provider, actual model request count, MCP calls, latency, tokens and configured cost. A database lease prevents overlapping turns in one conversation. The tracking map is an illustrative route, not courier GPS telemetry.
+Chat streams `provider_fallback`, `provider_selected`, `conversation`, `tool_start`, `tool_result`, `preview`, `approval_required`, `text`, `error` and `done` events. Tool progress is live; the final application-rendered reply is emitted as one text message, not model token streaming. `done` records route, selected provider, actual model request count, MCP calls, latency, tokens and configured cost. A database lease prevents overlapping turns in one conversation. The tracking map is an illustrative route, not courier GPS telemetry.
 
 ## Data and guardrails
 
@@ -279,3 +284,11 @@ The Vercel preparation passed **88 backend tests, 16 browser journeys and six st
 The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented in [evaluation results](reports/eval-results.json). The earlier four live GPT scenarios and full bonus evidence remain separately recorded in [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [bonus verification](reports/BONUS_VERIFICATION.md).
 
 GitHub CI uses the frozen Python dependency lock and runs backend checks, frontend build/storage checks, deployment-contract checks and browser journeys. Public TLS/proxy behavior and live hosting URLs require the post-deployment check. Shared gateway rate limits, backups and monitoring belong to the selected production environment; the built-in limiter is process-local. Password reset, refresh-token rotation, real payments, merchant integrations and courier routing are future commercial integrations, outside the simulated challenge contract.
+
+## Provider fallback and accounting
+
+`LLM_FALLBACK_ENABLED` enables automatic backups by default; a request may opt out with `allow_fallback=false`. Selected provider is first, followed by remaining configured providers in OpenAI / Gemini / Groq order. Missing credentials and cooling-down providers do not make requests. HTTP 429 or unavailable credentials/models can advance the chain; other transport errors, malformed typed plans and commerce errors stop the turn. Each provider is attempted at most once with SDK retries disabled, and no tool execution starts until one plan validates.
+
+Cooldown identity includes provider, model and a non-exported credential fingerprint. `Retry-After` accepts seconds or an HTTP date. Cooldowns are per instance, not shared across scaled functions. The preferred dropdown selection remains unchanged; the actual provider is displayed and persisted with the assistant message. Diagnostics disable fallback so another provider cannot be mislabeled as the tested provider.
+
+The final event includes `requested_provider`, `actual_provider`, `fallback_used`, `provider_attempts`, total `llm_requests`, usage tokens and cost. Attempt usage uses that provider's price settings; a failed request without usage/pricing remains unknown. `known_cost_usd` sums known costs; `cost_usd` remains null if any attempted request has unknown cost. Routine routes and approval turns keep zero requests/cost. Existing preview, allergy/diet and human-approval boundaries are unchanged.

@@ -47,3 +47,14 @@ def safe_dish():
                 Dish.jain_friendly.is_(True),
             )
         )
+
+
+@pytest.fixture(autouse=True)
+def no_real_provider_credentials(monkeypatch):
+    """Unit tests must never inherit cloud keys or cooldown state from a local .env."""
+    from app.config import settings
+    from app import provider_routing
+
+    for key in ("groq_api_key", "gemini_api_key", "openai_api_key"):
+        monkeypatch.setattr(settings(), key, "")
+    monkeypatch.setattr(provider_routing, "_provider_backoff", {})

@@ -21,10 +21,11 @@ class Settings(BaseSettings):
     order_step_seconds: int = Field(default=20, ge=1)
     confirmation_seconds: int = Field(default=300, ge=1)
     llm_provider: Literal["groq", "gemini", "openai"] = "groq"
+    llm_fallback_enabled: bool = True
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-20b"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.1-flash-lite"
     openai_api_key: str = ""
     openmeteo_api_key: str = ""
     openai_model: str = "gpt-4.1-mini"

@@ -68,6 +68,7 @@ async def check(client, provider, scenario):
         headers=headers,
         json={
             "provider": provider["id"],
+            "allow_fallback": False,
             "message": scenario["message"],
         },
     )
@@ -80,7 +81,9 @@ async def check(client, provider, scenario):
     orders_response.raise_for_status()
     cart = previews[-1]["cart"] if previews else None
     checks = {
-        "real_provider_request": done.get("route") == "llm" and done.get("llm_requests") == 1,
+        "real_provider_request": done.get("route") == "llm"
+        and done.get("llm_requests") == 1
+        and done.get("provider") == provider["id"],
         "mcp_cart_preview": bool(cart and cart["items"]),
         "explicit_budget": bool(cart and cart["total"] <= scenario["max_total"]),
         "diet": bool(cart and all(i["veg_type"] == "veg" for i in cart["items"])),
@@ -105,6 +108,7 @@ async def check(client, provider, scenario):
                 json={
                     "message": "yes",
                     "provider": provider["id"],
+                    "allow_fallback": False,
                     "conversation_id": conversation_id,
                 },
             )
@@ -154,6 +158,7 @@ async def main(args):
             if isinstance(result, BaseException):
                 result = {
                     "provider": provider["id"],
+                    "allow_fallback": False,
                     "model": provider["model"],
                     "success": False,
                     "scenario": scenario["id"],

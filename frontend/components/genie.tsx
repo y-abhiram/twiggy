@@ -211,6 +211,11 @@ export function GenieDrawer({
                 </span>
               )}
               <div className="chat-message-content">
+                {m.providerNotice && (
+                  <div className="provider-notice" role="status">
+                    {m.providerNotice}
+                  </div>
+                )}
                 {m.traces.length > 0 && (
                   <div className="tool-traces">
                     {m.traces.map((t, i) => (

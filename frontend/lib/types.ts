@@ -106,6 +106,7 @@ export interface Message {
   role: "user" | "assistant";
   text: string;
   traces: Trace[];
+  providerNotice?: string;
   preview?: Preview;
 }
 export interface Provider {

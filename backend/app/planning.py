@@ -1,4 +1,4 @@
-"""Typed request planning: local grammar for routine shopping, one LLM call for novel language.
+"""Typed request planning: local grammar for routine shopping, bounded LLM interpretation for novel language.
 
 The local grammar uses the catalogue's names, not evaluation intents or expected outcomes.
 It never decides inventory, prices, safety or checkout permission; those come from MCP.
