@@ -21,11 +21,14 @@ class Scripts(HTMLParser):
         super().__init__()
         self.sources = []
         self.api_origin = None
+        self.image_mode = None
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         if tag == "meta" and attributes.get("name") == "twiggy-api-origin":
             self.api_origin = attributes.get("content")
+        if tag == "meta" and attributes.get("name") == "twiggy-image-mode":
+            self.image_mode = attributes.get("content")
         if tag == "script":
             source = dict(attrs).get("src")
             if source:
@@ -118,9 +121,15 @@ async def main(args):
         await record("frontend_assets_and_compiled_api_origin", frontend)
 
         async def image():
+            page = await client.get(args.web_url)
+            page.raise_for_status()
+            metadata = Scripts()
+            metadata.feed(page.text)
             response = await client.get(
-                args.web_url + "/_next/image",
-                params={
+                args.web_url + ("/food/biryani.jpg" if metadata.image_mode == "direct" else "/_next/image"),
+                params=None
+                if metadata.image_mode == "direct"
+                else {
                     "url": "/food/biryani.jpg",
                     "w": 640,
                     "q": 75,
@@ -130,7 +139,7 @@ async def main(args):
             assert response.headers.get("content-type", "").startswith("image/")
             assert len(response.content) > 1000
 
-        await record("production_image_optimization", image)
+        await record("production_food_image_serving", image)
 
         async def mcp():
             await smoke_mcp(args.api_url)

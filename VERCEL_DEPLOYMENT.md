@@ -119,3 +119,11 @@ Local production Docker tests can verify the container commands, same-origin rou
 - Frontend deployment settings still point to the old API: clear old overrides and redeploy.
 
 References: [Services](https://vercel.com/docs/services), [Container Runtime](https://vercel.com/docs/functions/runtimes/container), [Daemons](https://vercel.com/docs/daemons), [PostgreSQL integrations](https://vercel.com/docs/postgres), [environment variables](https://vercel.com/docs/environment-variables).
+
+## Live image and microphone troubleshooting
+
+The first public deployment exposed two separate failures: API routes returned `FUNCTION_INVOCATION_FAILED`, while native `/_next/image` requests returned 404 even though original `/food/` photographs returned 200. Unified same-origin builds now serve the supplied local photo URLs directly through `FoodImage`; split-host builds retain Next.js optimization. The public checker reads `twiggy-image-mode` metadata to verify the image route actually used by the build.
+
+Microphone input is browser-side. Interim speech is displayed as “Hearing…” before final words become an editable draft. Browser permission, missing microphone, silence, unsupported language and speech-service network failures now remain visible in the composer. Check Chrome's site microphone permission, system input device and the displayed error. A working text box does not establish that the browser's remote speech service is reachable. Speech is never sent to Genie automatically. Browser error messages do not replace a physical-device test.
+
+If `/api/providers` itself returns `FUNCTION_INVOCATION_FAILED`, open Vercel Logs, select the failed API function and expand the first startup/runtime exception. The public error ID does not reveal the cause. Capture the exception type/message without database URLs, passwords or keys. Check that before attributing the failure to provider quota or the order simulator; the provider-list endpoint makes no LLM requests. Private logs require access to the Vercel account.

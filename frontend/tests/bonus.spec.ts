@@ -134,7 +134,9 @@ test("denied microphone permission leaves text ordering available", async ({
   await page
     .getByRole("button", { name: "Start dictation", exact: true })
     .click();
-  await expect(page.getByText(/Microphone access was denied/)).toBeVisible();
+  await expect(page.locator(".voice-note")).toContainText(
+    "Microphone access was denied",
+  );
   await page.getByLabel("Message Genie").fill("something nice");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await expect(

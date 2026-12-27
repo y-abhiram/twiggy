@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   other: {
     "twiggy-api-origin":
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+    "twiggy-image-mode":
+      process.env.NEXT_PUBLIC_API_URL === "same-origin"
+        ? "direct"
+        : "optimized",
   },
 };
 export default function RootLayout({

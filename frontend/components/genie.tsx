@@ -434,11 +434,14 @@ export function GenieDrawer({
           </button>
         </form>
         <p className="voice-note" role="status">
-          {voice.listening
-            ? "Listening… review the transcript before sending."
-            : voice.inputSupported
-              ? "Dictation uses your browser’s speech service. Nothing is sent to Genie until you press Send."
-              : "Type your request. Voice input depends on browser support."}
+          {voice.error ||
+            (voice.listening
+              ? voice.interimTranscript
+                ? `Hearing: ${voice.interimTranscript}`
+                : "Listening… speak now, then pause to review your words."
+              : voice.inputSupported
+                ? "Dictation uses your browser’s speech service. Nothing is sent to Genie until you press Send."
+                : "Type your request. Voice input depends on browser support.")}
         </p>
         <div className="genie-composer-footer">
           <span>You always confirm before we order.</span>

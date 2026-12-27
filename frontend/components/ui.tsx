@@ -120,6 +120,7 @@ export function FoodImage({
   return (
     <div className={`food-photo ${className}`}>
       <Image
+        unoptimized={process.env.NEXT_PUBLIC_API_URL === "same-origin"}
         src={failed ? "/food/thali.jpg" : src || foodPhoto(name, cuisine)}
         alt={`${name || cuisine || "Indian food"} — serving suggestion`}
         fill
