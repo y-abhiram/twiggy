@@ -1,6 +1,9 @@
 """Durable, restart-safe order simulator. Multiple workers use row-level locks."""
 
 import time
+import logging
+import signal
+from threading import Event
 from sqlalchemy import select
 from .db import SessionLocal
 from .models import Order, OrderEvent
@@ -27,13 +30,20 @@ def tick(now=None):
     return len(orders)
 
 
-if __name__ == "__main__":
-    import logging
-
-    logging.basicConfig(level=logging.INFO)
-    while True:
+def run(shutdown):
+    logging.info("Twiggy simulator started")
+    while not shutdown.is_set():
         try:
             tick()
         except Exception:
             logging.exception("Simulator tick failed; retrying")
-        time.sleep(1)
+        shutdown.wait(1)
+    logging.info("Twiggy simulator stopped after completing the current tick")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    stopping = Event()
+    signal.signal(signal.SIGTERM, lambda *_: stopping.set())
+    signal.signal(signal.SIGINT, lambda *_: stopping.set())
+    run(stopping)

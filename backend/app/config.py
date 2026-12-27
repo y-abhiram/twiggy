@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_ignore_empty=True)
     database_url: str = "sqlite:///./twiggy.db"
+    db_pool_size: int = Field(default=5, ge=1, le=20)
+    db_max_overflow: int = Field(default=10, ge=0, le=20)
     jwt_secret: str = "development-only-change-this-secret-32-chars"
     environment: str = "development"
     cors_origins: list[str] = ["http://localhost:3000"]

@@ -1,6 +1,6 @@
 # Twiggy Genie architecture and flows
 
-The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticated MCP server, the simulator worker and PostgreSQL on Render**. `frontend/vercel.json` configures the frontend build; `render.backend.yaml` defines the backend services. `render.yaml` remains an alternative for hosting all services on Render. These diagrams describe the implemented system and the supplied hosting configuration. The frontend was deployed separately on Vercel; the updated release and its public backend connection still require deployment verification.
+The preferred deployment target is **one Vercel project**: native Next.js frontend, FastAPI/MCP packaged as a container service, and a separate simulator daemon. PostgreSQL is supplied by an external Marketplace provider. The repository-root `vercel.json` configures these services and routes. The Render blueprints remain an alternative. Local verification covers the implementation; a live Vercel build, account limits and public TLS checks remain deployment steps.
 
 ## Deployment architecture
 
@@ -8,60 +8,52 @@ The deployment target is **Next.js on Vercel**, with **FastAPI, the authenticate
 flowchart TB
     CUSTOMER["Customer browser"]
     CLIENT["External MCP client: Inspector, Cursor or Claude"]
-    SPEECH["Browser speech recognition and synthesis"]
-    WEATHER["Open-Meteo: optional current city weather"]
-
-    subgraph VERCEL["Vercel: frontend project, root directory frontend"]
-        WEB["Next.js storefront, Genie, cart and tracking UI"]
-    end
-
-    subgraph RENDER["Render: backend services"]
-        subgraph API["FastAPI API service"]
-            REST["REST: auth, profiles, catalogue, carts and orders"]
-            GROUPS["Shared groups: membership, contributions and host freeze"]
-            PICKS["Safe menu ranking: IST meal period and optional weather"]
-            GENIE["Genie: chat controller and typed request planning"]
-            EXEC["Bounded commerce executor"]
-            MCP["Official SDK FastMCP: /mcp"]
+    SPEECH["Browser speech input and optional playback"]
+    subgraph VERCEL["One Vercel project and HTTPS origin"]
+        ROUTER["Root vercel.json rewrites"]
+        WEB["Next.js service: storefront, Genie and tracking"]
+        subgraph API["FastAPI container service: port 80"]
+            REST["REST: auth, catalogue, carts and orders"]
+            GENIE["Genie controller and typed planning"]
+            EXEC["Bounded MCP executor"]
+            MCP["Official FastMCP: /mcp, stateless HTTP"]
             COMMERCE["Shared commerce rules and transactions"]
-            EVENTS["Authenticated order SSE endpoint"]
+            GROUPS["Member-owned groups and host cart freeze"]
+            PICKS["Safe menu ranking: IST and optional weather"]
+            EVENTS["Owned order SSE; cooperative stream rotation"]
         end
-        WORKER["Separate simulator worker"]
-        DB[("PostgreSQL: users, groups, contributions, carts, confirmations, orders and events")]
-        SEED["Alembic migrations and dataset seed"]
+        WORKER["Continuous simulator daemon"]
     end
-
-    MODELS["Selected LLM: OpenAI default and Groq or Gemini optional"]
-    DATA["Dataset: 120 restaurants and 3,000 dishes"]
-
-    WEB -->|"HTML, JavaScript and food images"| CUSTOMER
-    CUSTOMER -->|"HTTPS REST and bearer token for private routes"| REST
-    CUSTOMER -->|"POST /api/chat and SSE tool progress and reply"| GENIE
-    CUSTOMER -->|"Subscribe to owned order updates"| EVENTS
-    CUSTOMER <-->|"User-started dictation and optional playback"| SPEECH
-    CUSTOMER -->|"Authenticated group REST; poll while open"| GROUPS
-    CUSTOMER -->|"Public suggestions with profile filters"| PICKS
-    GROUPS -->|"Owned contributions and membership"| DB
-    GROUPS -->|"Validate everyone; freeze into host cart"| COMMERCE
-    PICKS -->|"Read open restaurants and safe dishes"| DB
-    PICKS -->|"Opt-in, cached city-centre coordinates only"| WEATHER
-    CLIENT -->|"Bearer-authenticated Streamable HTTP"| MCP
-    GENIE --> EXEC
-    GENIE -->|"Novel language only: one typed planning call"| MODELS
-    MODELS -->|"Validated FoodPlan"| GENIE
-    EXEC -->|"Actual authenticated HTTP MCP client"| MCP
-    MCP --> COMMERCE
+    DB[("External PostgreSQL: owned state, groups and order events")]
+    RELEASE["Explicit migration and seed command before deployment"]
+    MODELS["Selected LLM: novel interpretation only"]
+    WEATHER["Optional Open-Meteo city-centre weather"]
+    CUSTOMER --> ROUTER
+    CLIENT -->|"User bearer token"| ROUTER
+    ROUTER -->|"Pages, images and Next assets"| WEB
+    ROUTER -->|"/api, /mcp, /docs and /openapi.json"| API
+    CUSTOMER <--> SPEECH
     REST --> COMMERCE
+    GENIE --> EXEC
+    GENIE -->|"One typed call when required"| MODELS
+    EXEC -->|"Authenticated loopback HTTP on port 80"| MCP
+    MCP --> COMMERCE
     COMMERCE --> DB
-    GENIE -->|"Owned conversation, constraints and pending approval"| DB
-    WORKER -->|"Read deadlines and persist statuses and events"| DB
-    EVENTS -->|"Read owned order state once per second"| DB
-    EVENTS -->|"SSE changes and heartbeat"| CUSTOMER
-    DATA --> SEED
-    SEED --> DB
+    GROUPS --> DB
+    GROUPS --> COMMERCE
+    PICKS --> DB
+    PICKS -->|"Opt-in, cached, bounded timeout"| WEATHER
+    GENIE -->|"Owned conversation and approval state"| DB
+    WORKER -->|"Persist lifecycle transitions"| DB
+    EVENTS -->|"Read owned persisted state"| DB
+    EVENTS -->|"SSE; browser reconnects when needed"| CUSTOMER
+    RELEASE -->|"Migrations and original dataset; no cold-start writes"| DB
 ```
 
-The browser calls the API origin directly. Vercel serves the Next.js application; it does not proxy the current commerce requests or run the simulator. Database writes and MCP tools share `commerce.py`, so both transports apply the same policy. PostgreSQL does not push directly into the browser: the API reads owned state and streams changes over SSE.
+
+On Vercel the browser uses relative same-origin URLs (`NEXT_PUBLIC_API_URL=same-origin`). Rewrites preserve paths and send `/api` and `/mcp` to the API service before the catch-all frontend route. The API container uses the existing Docker image with an HTTP-only startup command; migrations run separately. The daemon uses the same image with a worker-only command and starts in Production. API functions may scale down; the daemon drives order transitions independently of HTTP traffic. External PostgreSQL is the source of truth. The Vercel root directory must be the repository root, not `frontend`.
+
+The agent's MCP connection remains actual bearer-authenticated HTTP inside its API container. Port 80 may omit the port in the HTTP Host header, so both bare loopback hosts and explicit loopback ports are allowed. Arbitrary hosts remain blocked. `PUBLIC_API_URL` identifies the canonical public origin; the platform-provided Vercel deployment host is also permitted. The public MCP endpoint remains exactly `/mcp`.
 
 | Boundary | Implementation | Responsibility |
 |---|---|---|
@@ -270,12 +262,20 @@ Voice never sends or confirms automatically. Recognition may use the browser ven
 
 ## Hosting configuration and release flow
 
-The browser's `NEXT_PUBLIC_API_URL` is a public API origin baked into its Vercel build. API `PUBLIC_API_URL` identifies the backend's own public origin; `CORS_ORIGINS` must contain the exact Vercel production origin. Database credentials, JWT secret and provider keys stay on the API/worker hosts. They are not frontend environment variables.
+See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the dashboard steps, exact environment variables and release commands. Change the existing project's Root Directory to `.` and clear old project-level frontend build overrides. The root configuration declares native Next.js, the API container and a one-instance simulator daemon in `bom1`.
 
-See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the deployment flow and settings. The backend-only blueprint runs migrations/seeding before serving traffic, and keeps the worker as a separate service. Vercel's project root must be `frontend`; the external MCP endpoint remains on the backend at `/mcp`.
+`NEXT_PUBLIC_API_URL=same-origin` compiles relative browser requests. API `PUBLIC_API_URL` and `CORS_ORIGINS` use the actual Vercel origin. `MCP_INTERNAL_URL=http://127.0.0.1:80/mcp` stays within the API container. A provider-pooled `DATABASE_URL`, a stable random `JWT_SECRET` and optional model/weather keys are server-side project variables. Configure `DB_POOL_SIZE=2` and `DB_MAX_OVERFLOW=0` to bound each process's database pool. SQLite is not the deployment database.
+
+Run `scripts/prepare_database.py` with an explicit `TWIGGY_DEPLOY_DATABASE_URL` before promotion. It applies migrations and seeds the original catalogue; it rejects a missing target instead of using the local database. Neither frontend/container builds nor production API cold starts perform schema or seed writes. Coordinate one migration runner per database. The daemon completes its current transaction when terminated and resumes due persisted transitions after restart.
+
+Order SSE streams end cooperatively after 240 seconds, within the configured 300-second API duration. The browser reconnects after clean ends or transient errors, stops at terminal order states, and aborts subscriptions on logout/unmount. Persistent access errors stop retries. Each reconnection receives the latest persisted state.
+
+Vercel Services, Container Runtime and Daemons currently use beta offerings. Daemons run only in Production and consume provisioned memory while idle, subject to account quota. Isolated Preview database/origin configuration is necessary; previews do not start a simulator. Public-origin checks, platform build success, daemon availability and billing/quota remain account-specific deployment validation. The supplied Render configurations continue to support the alternative split-host setup.
 
 ## Validation and limits
 
-Validation includes 85 backend tests against isolated SQLite, 15 current browser journeys, and PostgreSQL shared-cart race/MCP checkout checks. See [bonus verification](reports/BONUS_VERIFICATION.md) for current feature evidence. The latest production Docker stack passed all 15 browser journeys, real MCP checkout, shared-cart races, image serving and worker-driven SSE. Actual MCP Inspector also passed against the updated native API. Four separate real GPT scenarios completed preview, explicit approval, placement and cancellation with one model request each. The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented. See [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [evaluation results](reports/eval-results.json).
+The Vercel preparation passed **88 backend tests, 16 browser journeys and six storage tests**. Local production containers with a shared-origin gateway passed exact-port MCP access, actual MCP Inspector, same-origin checkout, stream reconnection, PostgreSQL shared-cart races, eight-way idempotent checkout and worker-driven SSE. Fresh migrations/seeding and PostgreSQL drift checks passed. See [Vercel verification](reports/VERCEL_VERIFICATION.md) for the commands, artifacts and cloud-validation boundary.
+
+The 40 supplied intents achieved 35 strict successes with zero observed constraint violations and zero model requests; five inventory gaps remain documented in [evaluation results](reports/eval-results.json). The earlier four live GPT scenarios and full bonus evidence remain separately recorded in [production verification](reports/DEPLOYMENT_VERIFICATION.md) and [bonus verification](reports/BONUS_VERIFICATION.md).
 
 GitHub CI uses the frozen Python dependency lock and runs backend checks, frontend build/storage checks, deployment-contract checks and browser journeys. Public TLS/proxy behavior and live hosting URLs require the post-deployment check. Shared gateway rate limits, backups and monitoring belong to the selected production environment; the built-in limiter is process-local. Password reset, refresh-token rotation, real payments, merchant integrations and courier routing are future commercial integrations, outside the simulated challenge contract.

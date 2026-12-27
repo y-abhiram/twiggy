@@ -21,3 +21,4 @@ frontend/next-env.d.ts
 
 # Ignore dependency directories and links to existing local installations.
 node_modules
+.vercel/

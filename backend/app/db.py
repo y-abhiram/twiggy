@@ -11,6 +11,15 @@ engine = create_engine(
     settings().database_url,
     pool_pre_ping=True,
     connect_args={"check_same_thread": False} if settings().database_url.startswith("sqlite") else {},
+    **(
+        {
+            "pool_size": settings().db_pool_size,
+            "max_overflow": settings().db_max_overflow,
+            "pool_recycle": 300,
+        }
+        if not settings().database_url.startswith("sqlite")
+        else {}
+    ),
 )
 if engine.dialect.name == "sqlite":
 

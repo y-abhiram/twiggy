@@ -41,7 +41,7 @@ mcp_app = mcp.streamable_http_app()
 async def lifespan(app):
     if settings().environment != "production":
         Base.metadata.create_all(engine)
-    seed()
+        seed()
     async with mcp.session_manager.run():
         yield
 
@@ -380,7 +380,8 @@ async def order_events(order_id: str, request: Request, user_id: str = Depends(c
 
     async def events():
         last = None
-        for _ in range(600):
+        # End cooperatively before a 300-second hosting limit; clients reconnect.
+        for _ in range(240):
             if await request.is_disconnected():
                 return
             with SessionLocal() as db:

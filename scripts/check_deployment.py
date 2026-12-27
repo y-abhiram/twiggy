@@ -20,8 +20,12 @@ class Scripts(HTMLParser):
     def __init__(self):
         super().__init__()
         self.sources = []
+        self.api_origin = None
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "meta" and attributes.get("name") == "twiggy-api-origin":
+            self.api_origin = attributes.get("content")
         if tag == "script":
             source = dict(attrs).get("src")
             if source:
@@ -106,7 +110,10 @@ async def main(args):
             scripts = await asyncio.gather(*(client.get(url) for url in urls))
             for script in scripts:
                 script.raise_for_status()
-            assert any(args.api_url in script.text for script in scripts)
+            if parser.api_origin == "same-origin":
+                assert args.api_url == args.web_url, "Same-origin UI requires one public API/frontend origin"
+            else:
+                assert any(args.api_url in script.text for script in scripts)
 
         await record("frontend_assets_and_compiled_api_origin", frontend)
 

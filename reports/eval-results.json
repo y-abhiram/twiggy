@@ -12,7 +12,7 @@
   "cases_with_tool_calls": 34,
   "constraint_violations": 0,
   "average_tool_calls": 6.925,
-  "average_latency_ms": 235.5,
+  "average_latency_ms": 261.125,
   "cost_basis": "Local turns cost $0; LLM usage estimated from configured token rates; failed requests may have unknown cost",
   "cost_usd": 0.0,
   "results": [
@@ -26,7 +26,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 9,
-      "latency_ms": 461,
+      "latency_ms": 357,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -43,7 +43,7 @@
             [
               "conversation",
               {
-                "conversation_id": "f7d95bd9-a51e-4dc3-9951-eca81ae42d7f",
+                "conversation_id": "76674952-5ed1-4942-8ef7-ed7202f65b43",
                 "provider": "openai"
               }
             ],
@@ -556,8 +556,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "d43893e4-ae4c-46ef-8ca4-44813008430a",
-                  "expires_at": 1798367760.4786534,
+                  "confirmation_id": "ab1849c0-5eea-4110-ae7b-801440324aaf",
+                  "expires_at": 1798369429.6509717,
                   "cart": {
                     "items": [
                       {
@@ -596,8 +596,8 @@
             [
               "preview",
               {
-                "confirmation_id": "d43893e4-ae4c-46ef-8ca4-44813008430a",
-                "expires_at": 1798367760.4786534,
+                "confirmation_id": "ab1849c0-5eea-4110-ae7b-801440324aaf",
+                "expires_at": 1798369429.6509717,
                 "cart": {
                   "items": [
                     {
@@ -641,9 +641,9 @@
             [
               "done",
               {
-                "conversation_id": "f7d95bd9-a51e-4dc3-9951-eca81ae42d7f",
+                "conversation_id": "76674952-5ed1-4942-8ef7-ed7202f65b43",
                 "tool_calls": 8,
-                "latency_ms": 329,
+                "latency_ms": 252,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -656,12 +656,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is da38cd71. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is c635cd9d. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "f7d95bd9-a51e-4dc3-9951-eca81ae42d7f",
+                "conversation_id": "76674952-5ed1-4942-8ef7-ed7202f65b43",
                 "provider": "openai"
               }
             ],
@@ -670,7 +670,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "d43893e4-ae4c-46ef-8ca4-44813008430a",
+                  "confirmation_id": "ab1849c0-5eea-4110-ae7b-801440324aaf",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -681,9 +681,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "da38cd71-2fb6-4a6f-b4ee-b58ca0896c17",
+                  "order_id": "c635cd9d-76a4-4b69-9017-1192f80a838e",
                   "status": "PLACED",
-                  "created_at": 1798367460.5619285,
+                  "created_at": 1798369129.7257597,
                   "cart": {
                     "items": [
                       {
@@ -716,7 +716,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367460.5635934
+                      "at": 1798369129.7266576
                     }
                   ],
                   "delivery": {
@@ -735,15 +735,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is da38cd71. I’ll keep you updated here."
+                "delta": "Order placed! Your order is c635cd9d. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "f7d95bd9-a51e-4dc3-9951-eca81ae42d7f",
+                "conversation_id": "76674952-5ed1-4942-8ef7-ed7202f65b43",
                 "tool_calls": 1,
-                "latency_ms": 87,
+                "latency_ms": 70,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -766,7 +766,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 13,
-      "latency_ms": 527,
+      "latency_ms": 475,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -783,7 +783,7 @@
             [
               "conversation",
               {
-                "conversation_id": "5f7b336d-27a7-4cd1-a323-42fd1daf398d",
+                "conversation_id": "80a0cbc7-2373-4e69-8bdd-3c0e168f7460",
                 "provider": "openai"
               }
             ],
@@ -3012,8 +3012,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "c286ee63-ac9b-469c-8665-f46983571a11",
-                  "expires_at": 1798367761.0120776,
+                  "confirmation_id": "eaa656af-a162-4e71-be3a-5afb5cfe0f10",
+                  "expires_at": 1798369430.1020224,
                   "cart": {
                     "items": [
                       {
@@ -3052,8 +3052,8 @@
             [
               "preview",
               {
-                "confirmation_id": "c286ee63-ac9b-469c-8665-f46983571a11",
-                "expires_at": 1798367761.0120776,
+                "confirmation_id": "eaa656af-a162-4e71-be3a-5afb5cfe0f10",
+                "expires_at": 1798369430.1020224,
                 "cart": {
                   "items": [
                     {
@@ -3097,9 +3097,9 @@
             [
               "done",
               {
-                "conversation_id": "5f7b336d-27a7-4cd1-a323-42fd1daf398d",
+                "conversation_id": "80a0cbc7-2373-4e69-8bdd-3c0e168f7460",
                 "tool_calls": 12,
-                "latency_ms": 398,
+                "latency_ms": 349,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3112,12 +3112,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 0dab3eae. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 79ec75f6. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "5f7b336d-27a7-4cd1-a323-42fd1daf398d",
+                "conversation_id": "80a0cbc7-2373-4e69-8bdd-3c0e168f7460",
                 "provider": "openai"
               }
             ],
@@ -3126,7 +3126,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "c286ee63-ac9b-469c-8665-f46983571a11",
+                  "confirmation_id": "eaa656af-a162-4e71-be3a-5afb5cfe0f10",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -3137,9 +3137,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "0dab3eae-aa40-4544-bf4d-f2263cc49aa7",
+                  "order_id": "79ec75f6-8996-4d3e-a2b7-72e215cf3b06",
                   "status": "PLACED",
-                  "created_at": 1798367461.091857,
+                  "created_at": 1798369130.1823223,
                   "cart": {
                     "items": [
                       {
@@ -3172,7 +3172,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367461.092879
+                      "at": 1798369130.1839077
                     }
                   ],
                   "delivery": {
@@ -3191,15 +3191,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 0dab3eae. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 79ec75f6. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "5f7b336d-27a7-4cd1-a323-42fd1daf398d",
+                "conversation_id": "80a0cbc7-2373-4e69-8bdd-3c0e168f7460",
                 "tool_calls": 1,
-                "latency_ms": 80,
+                "latency_ms": 90,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3222,7 +3222,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 95,
+      "latency_ms": 92,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -3238,7 +3238,7 @@
             [
               "conversation",
               {
-                "conversation_id": "946cbcd7-7fe3-4797-be6a-d1034340ed38",
+                "conversation_id": "2203f4c2-6bb4-461f-b8c5-086e81ba3e48",
                 "provider": "openai"
               }
             ],
@@ -3278,9 +3278,9 @@
             [
               "done",
               {
-                "conversation_id": "946cbcd7-7fe3-4797-be6a-d1034340ed38",
+                "conversation_id": "2203f4c2-6bb4-461f-b8c5-086e81ba3e48",
                 "tool_calls": 1,
-                "latency_ms": 70,
+                "latency_ms": 65,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3303,7 +3303,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 33,
+      "latency_ms": 35,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -3319,7 +3319,7 @@
             [
               "conversation",
               {
-                "conversation_id": "3f532603-54f0-402c-82ab-38bc52f24904",
+                "conversation_id": "b6acf87c-5f90-4364-8cb4-9267d5c2df4c",
                 "provider": "openai"
               }
             ],
@@ -3332,9 +3332,9 @@
             [
               "done",
               {
-                "conversation_id": "3f532603-54f0-402c-82ab-38bc52f24904",
+                "conversation_id": "b6acf87c-5f90-4364-8cb4-9267d5c2df4c",
                 "tool_calls": 0,
-                "latency_ms": 8,
+                "latency_ms": 12,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3357,7 +3357,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 122,
+      "latency_ms": 111,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -3373,7 +3373,7 @@
             [
               "conversation",
               {
-                "conversation_id": "3b76736c-6ef6-487b-a78b-9e7ff8b16ad7",
+                "conversation_id": "3302f491-6c63-4f1a-ac43-72e344e45187",
                 "provider": "openai"
               }
             ],
@@ -3440,9 +3440,9 @@
             [
               "done",
               {
-                "conversation_id": "3b76736c-6ef6-487b-a78b-9e7ff8b16ad7",
+                "conversation_id": "3302f491-6c63-4f1a-ac43-72e344e45187",
                 "tool_calls": 2,
-                "latency_ms": 79,
+                "latency_ms": 86,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3465,7 +3465,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 133,
+      "latency_ms": 108,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -3481,7 +3481,7 @@
             [
               "conversation",
               {
-                "conversation_id": "4d6e6889-5ec5-4f2c-8f84-96d824445c64",
+                "conversation_id": "9e5825cf-4717-422b-830e-59a4a42ad6f6",
                 "provider": "openai"
               }
             ],
@@ -3548,9 +3548,9 @@
             [
               "done",
               {
-                "conversation_id": "4d6e6889-5ec5-4f2c-8f84-96d824445c64",
+                "conversation_id": "9e5825cf-4717-422b-830e-59a4a42ad6f6",
                 "tool_calls": 2,
-                "latency_ms": 112,
+                "latency_ms": 82,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -3573,7 +3573,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 23,
-      "latency_ms": 614,
+      "latency_ms": 663,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -3590,7 +3590,7 @@
             [
               "conversation",
               {
-                "conversation_id": "08dc81f1-e789-4fce-8692-f7623f6acb72",
+                "conversation_id": "c191e962-2b1e-4c00-8de2-ac71ed9e2197",
                 "provider": "openai"
               }
             ],
@@ -7229,8 +7229,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "4bdd35c6-ecc9-4afe-a03f-d7517387ca18",
-                  "expires_at": 1798367762.0334413,
+                  "confirmation_id": "3c26872e-a057-4a1f-a2b4-7f01734c6277",
+                  "expires_at": 1798369431.1475465,
                   "cart": {
                     "items": [
                       {
@@ -7269,8 +7269,8 @@
             [
               "preview",
               {
-                "confirmation_id": "4bdd35c6-ecc9-4afe-a03f-d7517387ca18",
-                "expires_at": 1798367762.0334413,
+                "confirmation_id": "3c26872e-a057-4a1f-a2b4-7f01734c6277",
+                "expires_at": 1798369431.1475465,
                 "cart": {
                   "items": [
                     {
@@ -7314,9 +7314,9 @@
             [
               "done",
               {
-                "conversation_id": "08dc81f1-e789-4fce-8692-f7623f6acb72",
+                "conversation_id": "c191e962-2b1e-4c00-8de2-ac71ed9e2197",
                 "tool_calls": 22,
-                "latency_ms": 503,
+                "latency_ms": 568,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -7329,12 +7329,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is a2246b6b. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 819271ac. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "08dc81f1-e789-4fce-8692-f7623f6acb72",
+                "conversation_id": "c191e962-2b1e-4c00-8de2-ac71ed9e2197",
                 "provider": "openai"
               }
             ],
@@ -7343,7 +7343,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "4bdd35c6-ecc9-4afe-a03f-d7517387ca18",
+                  "confirmation_id": "3c26872e-a057-4a1f-a2b4-7f01734c6277",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -7354,9 +7354,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "a2246b6b-927d-47fd-b6d9-db8191d6e4de",
+                  "order_id": "819271ac-5686-44c5-9520-3245d8134c46",
                   "status": "PLACED",
-                  "created_at": 1798367462.1014304,
+                  "created_at": 1798369131.215612,
                   "cart": {
                     "items": [
                       {
@@ -7389,7 +7389,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367462.1030147
+                      "at": 1798369131.216457
                     }
                   ],
                   "delivery": {
@@ -7408,15 +7408,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is a2246b6b. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 819271ac. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "08dc81f1-e789-4fce-8692-f7623f6acb72",
+                "conversation_id": "c191e962-2b1e-4c00-8de2-ac71ed9e2197",
                 "tool_calls": 1,
-                "latency_ms": 70,
+                "latency_ms": 61,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -7439,7 +7439,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 9,
-      "latency_ms": 335,
+      "latency_ms": 355,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -7456,7 +7456,7 @@
             [
               "conversation",
               {
-                "conversation_id": "66a993d6-f905-4565-b859-b2e2ca92e267",
+                "conversation_id": "3c70eef3-111a-4539-aaaa-5518f7f3c042",
                 "provider": "openai"
               }
             ],
@@ -9357,8 +9357,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "7fc2a958-465b-449e-bc0d-c95410f7c270",
-                  "expires_at": 1798367762.3848555,
+                  "confirmation_id": "586c1bf2-04b1-4dd3-a7b2-a61f9087c7ef",
+                  "expires_at": 1798369431.496946,
                   "cart": {
                     "items": [
                       {
@@ -9397,8 +9397,8 @@
             [
               "preview",
               {
-                "confirmation_id": "7fc2a958-465b-449e-bc0d-c95410f7c270",
-                "expires_at": 1798367762.3848555,
+                "confirmation_id": "586c1bf2-04b1-4dd3-a7b2-a61f9087c7ef",
+                "expires_at": 1798369431.496946,
                 "cart": {
                   "items": [
                     {
@@ -9442,9 +9442,9 @@
             [
               "done",
               {
-                "conversation_id": "66a993d6-f905-4565-b859-b2e2ca92e267",
+                "conversation_id": "3c70eef3-111a-4539-aaaa-5518f7f3c042",
                 "tool_calls": 8,
-                "latency_ms": 250,
+                "latency_ms": 255,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -9457,12 +9457,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is b21e2009. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is d27d5edf. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "66a993d6-f905-4565-b859-b2e2ca92e267",
+                "conversation_id": "3c70eef3-111a-4539-aaaa-5518f7f3c042",
                 "provider": "openai"
               }
             ],
@@ -9471,7 +9471,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "7fc2a958-465b-449e-bc0d-c95410f7c270",
+                  "confirmation_id": "586c1bf2-04b1-4dd3-a7b2-a61f9087c7ef",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -9482,9 +9482,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "b21e2009-ce60-4171-b2d4-0f5f97a374d5",
+                  "order_id": "d27d5edf-00b9-4ea0-b1ca-140c08eaa69b",
                   "status": "PLACED",
-                  "created_at": 1798367462.4453976,
+                  "created_at": 1798369131.564692,
                   "cart": {
                     "items": [
                       {
@@ -9517,7 +9517,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367462.4464324
+                      "at": 1798369131.5658877
                     }
                   ],
                   "delivery": {
@@ -9536,15 +9536,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is b21e2009. I’ll keep you updated here."
+                "delta": "Order placed! Your order is d27d5edf. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "66a993d6-f905-4565-b859-b2e2ca92e267",
+                "conversation_id": "3c70eef3-111a-4539-aaaa-5518f7f3c042",
                 "tool_calls": 1,
-                "latency_ms": 61,
+                "latency_ms": 69,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -9567,7 +9567,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 13,
-      "latency_ms": 389,
+      "latency_ms": 437,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -9584,7 +9584,7 @@
             [
               "conversation",
               {
-                "conversation_id": "406dace6-42df-4272-949b-74277c413040",
+                "conversation_id": "291a649a-3cbf-4ec0-97c9-baf80adb582c",
                 "provider": "openai"
               }
             ],
@@ -11371,8 +11371,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "ce7293df-07ee-4e34-a1ef-74b5d181021a",
-                  "expires_at": 1798367762.7699533,
+                  "confirmation_id": "d7a70861-58cf-41de-9f88-979e0c5b17d7",
+                  "expires_at": 1798369431.9250062,
                   "cart": {
                     "items": [
                       {
@@ -11411,8 +11411,8 @@
             [
               "preview",
               {
-                "confirmation_id": "ce7293df-07ee-4e34-a1ef-74b5d181021a",
-                "expires_at": 1798367762.7699533,
+                "confirmation_id": "d7a70861-58cf-41de-9f88-979e0c5b17d7",
+                "expires_at": 1798369431.9250062,
                 "cart": {
                   "items": [
                     {
@@ -11456,9 +11456,9 @@
             [
               "done",
               {
-                "conversation_id": "406dace6-42df-4272-949b-74277c413040",
+                "conversation_id": "291a649a-3cbf-4ec0-97c9-baf80adb582c",
                 "tool_calls": 12,
-                "latency_ms": 303,
+                "latency_ms": 332,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -11471,12 +11471,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is f0d92b71. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 2d97eda9. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "406dace6-42df-4272-949b-74277c413040",
+                "conversation_id": "291a649a-3cbf-4ec0-97c9-baf80adb582c",
                 "provider": "openai"
               }
             ],
@@ -11485,7 +11485,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "ce7293df-07ee-4e34-a1ef-74b5d181021a",
+                  "confirmation_id": "d7a70861-58cf-41de-9f88-979e0c5b17d7",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -11496,9 +11496,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "f0d92b71-181f-4356-862a-4b0fee338040",
+                  "order_id": "2d97eda9-9c13-4405-96c9-3f5fbd6a0ff5",
                   "status": "PLACED",
-                  "created_at": 1798367462.8325064,
+                  "created_at": 1798369132.00182,
                   "cart": {
                     "items": [
                       {
@@ -11531,7 +11531,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367462.833671
+                      "at": 1798369132.0030923
                     }
                   ],
                   "delivery": {
@@ -11550,15 +11550,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is f0d92b71. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 2d97eda9. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "406dace6-42df-4272-949b-74277c413040",
+                "conversation_id": "291a649a-3cbf-4ec0-97c9-baf80adb582c",
                 "tool_calls": 1,
-                "latency_ms": 59,
+                "latency_ms": 73,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -11581,7 +11581,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 101,
+      "latency_ms": 98,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -11597,7 +11597,7 @@
             [
               "conversation",
               {
-                "conversation_id": "be107393-c7f8-461c-940f-1c20b109b599",
+                "conversation_id": "68c85439-0460-4fe3-9a7c-9ea854afc85c",
                 "provider": "openai"
               }
             ],
@@ -11664,9 +11664,9 @@
             [
               "done",
               {
-                "conversation_id": "be107393-c7f8-461c-940f-1c20b109b599",
+                "conversation_id": "68c85439-0460-4fe3-9a7c-9ea854afc85c",
                 "tool_calls": 2,
-                "latency_ms": 83,
+                "latency_ms": 76,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -11689,7 +11689,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 29,
+      "latency_ms": 31,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -11705,7 +11705,7 @@
             [
               "conversation",
               {
-                "conversation_id": "ce4763c5-69c3-4ce9-af2b-e0cf3a0faf1d",
+                "conversation_id": "bd6d5d62-55fd-475d-b1b7-e959ea1914af",
                 "provider": "openai"
               }
             ],
@@ -11718,7 +11718,7 @@
             [
               "done",
               {
-                "conversation_id": "ce4763c5-69c3-4ce9-af2b-e0cf3a0faf1d",
+                "conversation_id": "bd6d5d62-55fd-475d-b1b7-e959ea1914af",
                 "tool_calls": 0,
                 "latency_ms": 11,
                 "input_tokens": 0,
@@ -11743,7 +11743,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 73,
+      "latency_ms": 76,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -11759,7 +11759,7 @@
             [
               "conversation",
               {
-                "conversation_id": "e59a9244-8ef9-4b7e-9a64-cffe895842a2",
+                "conversation_id": "c63c707e-ec49-48fc-846a-69b7b599dc65",
                 "provider": "openai"
               }
             ],
@@ -11799,9 +11799,9 @@
             [
               "done",
               {
-                "conversation_id": "e59a9244-8ef9-4b7e-9a64-cffe895842a2",
+                "conversation_id": "c63c707e-ec49-48fc-846a-69b7b599dc65",
                 "tool_calls": 1,
-                "latency_ms": 58,
+                "latency_ms": 57,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -11824,7 +11824,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 10,
-      "latency_ms": 428,
+      "latency_ms": 362,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -11841,7 +11841,7 @@
             [
               "conversation",
               {
-                "conversation_id": "7dd36350-3df5-4506-859b-e8a6a8785150",
+                "conversation_id": "19905dae-4988-49c8-bb33-ed7f860dbd63",
                 "provider": "openai"
               }
             ],
@@ -12771,8 +12771,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "ec1ef1bb-fb87-4aff-ab58-ba1a5a469554",
-                  "expires_at": 1798367763.388565,
+                  "confirmation_id": "a04014b2-2a87-4d45-87e7-c4d6af9a200e",
+                  "expires_at": 1798369432.4934921,
                   "cart": {
                     "items": [
                       {
@@ -12813,8 +12813,8 @@
             [
               "preview",
               {
-                "confirmation_id": "ec1ef1bb-fb87-4aff-ab58-ba1a5a469554",
-                "expires_at": 1798367763.388565,
+                "confirmation_id": "a04014b2-2a87-4d45-87e7-c4d6af9a200e",
+                "expires_at": 1798369432.4934921,
                 "cart": {
                   "items": [
                     {
@@ -12860,9 +12860,9 @@
             [
               "done",
               {
-                "conversation_id": "7dd36350-3df5-4506-859b-e8a6a8785150",
+                "conversation_id": "19905dae-4988-49c8-bb33-ed7f860dbd63",
                 "tool_calls": 9,
-                "latency_ms": 334,
+                "latency_ms": 258,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -12875,12 +12875,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is df904fa4. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is f93c8288. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "7dd36350-3df5-4506-859b-e8a6a8785150",
+                "conversation_id": "19905dae-4988-49c8-bb33-ed7f860dbd63",
                 "provider": "openai"
               }
             ],
@@ -12889,7 +12889,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "ec1ef1bb-fb87-4aff-ab58-ba1a5a469554",
+                  "confirmation_id": "a04014b2-2a87-4d45-87e7-c4d6af9a200e",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -12900,9 +12900,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "df904fa4-f39e-4de2-a555-542cedf8ec3d",
+                  "order_id": "f93c8288-33f2-4b8f-b7a2-f1c551c9c4fd",
                   "status": "PLACED",
-                  "created_at": 1798367463.4602985,
+                  "created_at": 1798369132.5675821,
                   "cart": {
                     "items": [
                       {
@@ -12937,7 +12937,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367463.4617064
+                      "at": 1798369132.569416
                     }
                   ],
                   "delivery": {
@@ -12956,15 +12956,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is df904fa4. I’ll keep you updated here."
+                "delta": "Order placed! Your order is f93c8288. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "7dd36350-3df5-4506-859b-e8a6a8785150",
+                "conversation_id": "19905dae-4988-49c8-bb33-ed7f860dbd63",
                 "tool_calls": 1,
-                "latency_ms": 68,
+                "latency_ms": 75,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -12987,7 +12987,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 20,
-      "latency_ms": 600,
+      "latency_ms": 590,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -13004,7 +13004,7 @@
             [
               "conversation",
               {
-                "conversation_id": "09a41d22-2e25-411b-adb5-92dac7ad41b9",
+                "conversation_id": "94cefef2-5bbf-46b9-8db9-f92ff9e07a1d",
                 "provider": "openai"
               }
             ],
@@ -16401,8 +16401,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "eb97c557-4c9a-4b86-8aed-6f27cdfd90ef",
-                  "expires_at": 1798367763.9788346,
+                  "confirmation_id": "de96cb7d-48c7-4047-a5ca-df10f47d93ff",
+                  "expires_at": 1798369433.086397,
                   "cart": {
                     "items": [
                       {
@@ -16444,8 +16444,8 @@
             [
               "preview",
               {
-                "confirmation_id": "eb97c557-4c9a-4b86-8aed-6f27cdfd90ef",
-                "expires_at": 1798367763.9788346,
+                "confirmation_id": "de96cb7d-48c7-4047-a5ca-df10f47d93ff",
+                "expires_at": 1798369433.086397,
                 "cart": {
                   "items": [
                     {
@@ -16492,9 +16492,9 @@
             [
               "done",
               {
-                "conversation_id": "09a41d22-2e25-411b-adb5-92dac7ad41b9",
+                "conversation_id": "94cefef2-5bbf-46b9-8db9-f92ff9e07a1d",
                 "tool_calls": 19,
-                "latency_ms": 494,
+                "latency_ms": 487,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -16507,12 +16507,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 31fabe1d. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 6bd05657. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "09a41d22-2e25-411b-adb5-92dac7ad41b9",
+                "conversation_id": "94cefef2-5bbf-46b9-8db9-f92ff9e07a1d",
                 "provider": "openai"
               }
             ],
@@ -16521,7 +16521,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "eb97c557-4c9a-4b86-8aed-6f27cdfd90ef",
+                  "confirmation_id": "de96cb7d-48c7-4047-a5ca-df10f47d93ff",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -16532,9 +16532,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "31fabe1d-cb76-41b1-a09f-f436f8691546",
+                  "order_id": "6bd05657-ef72-47e7-945d-ca8a0096027d",
                   "status": "PLACED",
-                  "created_at": 1798367464.0542264,
+                  "created_at": 1798369133.161708,
                   "cart": {
                     "items": [
                       {
@@ -16570,7 +16570,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367464.0554652
+                      "at": 1798369133.162702
                     }
                   ],
                   "delivery": {
@@ -16589,15 +16589,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 31fabe1d. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 6bd05657. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "09a41d22-2e25-411b-adb5-92dac7ad41b9",
+                "conversation_id": "94cefef2-5bbf-46b9-8db9-f92ff9e07a1d",
                 "tool_calls": 1,
-                "latency_ms": 77,
+                "latency_ms": 70,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -16620,7 +16620,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 109,
+      "latency_ms": 104,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -16636,7 +16636,7 @@
             [
               "conversation",
               {
-                "conversation_id": "97d75f13-d52a-436b-86c2-04fd83267d22",
+                "conversation_id": "bad14955-052d-452e-84c0-d1edeb27ee27",
                 "provider": "openai"
               }
             ],
@@ -16703,9 +16703,9 @@
             [
               "done",
               {
-                "conversation_id": "97d75f13-d52a-436b-86c2-04fd83267d22",
+                "conversation_id": "bad14955-052d-452e-84c0-d1edeb27ee27",
                 "tool_calls": 2,
-                "latency_ms": 91,
+                "latency_ms": 81,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -16728,7 +16728,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 15,
-      "latency_ms": 416,
+      "latency_ms": 454,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -16745,7 +16745,7 @@
             [
               "conversation",
               {
-                "conversation_id": "04b5dc54-99b6-4d08-bdb5-1aecc3841e83",
+                "conversation_id": "71cc91f4-a934-4a21-aa38-5bae56760d69",
                 "provider": "openai"
               }
             ],
@@ -19231,8 +19231,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "4597dfff-cf4b-4bfe-ba1f-b6fcb9310497",
-                  "expires_at": 1798367764.5265274,
+                  "confirmation_id": "69fc4f72-a545-4bf5-a8c1-60751ae63cd1",
+                  "expires_at": 1798369433.6526284,
                   "cart": {
                     "items": [
                       {
@@ -19271,8 +19271,8 @@
             [
               "preview",
               {
-                "confirmation_id": "4597dfff-cf4b-4bfe-ba1f-b6fcb9310497",
-                "expires_at": 1798367764.5265274,
+                "confirmation_id": "69fc4f72-a545-4bf5-a8c1-60751ae63cd1",
+                "expires_at": 1798369433.6526284,
                 "cart": {
                   "items": [
                     {
@@ -19316,9 +19316,9 @@
             [
               "done",
               {
-                "conversation_id": "04b5dc54-99b6-4d08-bdb5-1aecc3841e83",
+                "conversation_id": "71cc91f4-a934-4a21-aa38-5bae56760d69",
                 "tool_calls": 14,
-                "latency_ms": 331,
+                "latency_ms": 353,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19331,12 +19331,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is fd2968a9. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is eb502466. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "04b5dc54-99b6-4d08-bdb5-1aecc3841e83",
+                "conversation_id": "71cc91f4-a934-4a21-aa38-5bae56760d69",
                 "provider": "openai"
               }
             ],
@@ -19345,7 +19345,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "4597dfff-cf4b-4bfe-ba1f-b6fcb9310497",
+                  "confirmation_id": "69fc4f72-a545-4bf5-a8c1-60751ae63cd1",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -19356,9 +19356,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "fd2968a9-3d39-41e1-a4bf-2dd90e5da396",
+                  "order_id": "eb502466-f681-4508-b3f8-ac6f8fc1dede",
                   "status": "PLACED",
-                  "created_at": 1798367464.5879776,
+                  "created_at": 1798369133.7178843,
                   "cart": {
                     "items": [
                       {
@@ -19391,7 +19391,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367464.588941
+                      "at": 1798369133.7191448
                     }
                   ],
                   "delivery": {
@@ -19410,15 +19410,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is fd2968a9. I’ll keep you updated here."
+                "delta": "Order placed! Your order is eb502466. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "04b5dc54-99b6-4d08-bdb5-1aecc3841e83",
+                "conversation_id": "71cc91f4-a934-4a21-aa38-5bae56760d69",
                 "tool_calls": 1,
-                "latency_ms": 61,
+                "latency_ms": 71,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19441,7 +19441,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 95,
+      "latency_ms": 108,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -19457,7 +19457,7 @@
             [
               "conversation",
               {
-                "conversation_id": "6c862b04-15f3-4f1b-ae57-0867ff77f5a6",
+                "conversation_id": "da2fce4e-21cc-440e-a899-d1c14e53348b",
                 "provider": "openai"
               }
             ],
@@ -19524,9 +19524,9 @@
             [
               "done",
               {
-                "conversation_id": "6c862b04-15f3-4f1b-ae57-0867ff77f5a6",
+                "conversation_id": "da2fce4e-21cc-440e-a899-d1c14e53348b",
                 "tool_calls": 2,
-                "latency_ms": 77,
+                "latency_ms": 84,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19549,7 +19549,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 28,
+      "latency_ms": 33,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -19565,7 +19565,7 @@
             [
               "conversation",
               {
-                "conversation_id": "07646719-56a6-4b21-a173-691c39a11e7f",
+                "conversation_id": "bf6177c6-747f-47cc-82a6-6b400a169fee",
                 "provider": "openai"
               }
             ],
@@ -19578,9 +19578,9 @@
             [
               "done",
               {
-                "conversation_id": "07646719-56a6-4b21-a173-691c39a11e7f",
+                "conversation_id": "bf6177c6-747f-47cc-82a6-6b400a169fee",
                 "tool_calls": 0,
-                "latency_ms": 9,
+                "latency_ms": 10,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19603,7 +19603,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 102,
+      "latency_ms": 73,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -19619,7 +19619,7 @@
             [
               "conversation",
               {
-                "conversation_id": "05c99bbc-f450-4964-871f-511cd647def2",
+                "conversation_id": "e761cfe7-d1f4-47d8-aae9-4dc39fd509ab",
                 "provider": "openai"
               }
             ],
@@ -19659,9 +19659,9 @@
             [
               "done",
               {
-                "conversation_id": "05c99bbc-f450-4964-871f-511cd647def2",
+                "conversation_id": "e761cfe7-d1f4-47d8-aae9-4dc39fd509ab",
                 "tool_calls": 1,
-                "latency_ms": 84,
+                "latency_ms": 53,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19684,7 +19684,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 86,
+      "latency_ms": 93,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -19700,7 +19700,7 @@
             [
               "conversation",
               {
-                "conversation_id": "eb537651-247c-4f29-85aa-c0bcb62661a8",
+                "conversation_id": "2c54b614-295f-49fe-9039-cfcca9d66658",
                 "provider": "openai"
               }
             ],
@@ -19767,9 +19767,9 @@
             [
               "done",
               {
-                "conversation_id": "eb537651-247c-4f29-85aa-c0bcb62661a8",
+                "conversation_id": "2c54b614-295f-49fe-9039-cfcca9d66658",
                 "tool_calls": 2,
-                "latency_ms": 69,
+                "latency_ms": 73,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -19792,7 +19792,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 21,
-      "latency_ms": 514,
+      "latency_ms": 593,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -19809,7 +19809,7 @@
             [
               "conversation",
               {
-                "conversation_id": "9debce80-09b6-48b4-b5d8-8f0fff817fa3",
+                "conversation_id": "f473e28d-7100-4607-85c8-0048e1572eea",
                 "provider": "openai"
               }
             ],
@@ -23290,8 +23290,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "eab9595d-64a1-49f6-a694-ce446a088e33",
-                  "expires_at": 1798367765.3471646,
+                  "confirmation_id": "98378ba9-47b3-43e6-900b-cb48a137df3d",
+                  "expires_at": 1798369434.5330667,
                   "cart": {
                     "items": [
                       {
@@ -23332,8 +23332,8 @@
             [
               "preview",
               {
-                "confirmation_id": "eab9595d-64a1-49f6-a694-ce446a088e33",
-                "expires_at": 1798367765.3471646,
+                "confirmation_id": "98378ba9-47b3-43e6-900b-cb48a137df3d",
+                "expires_at": 1798369434.5330667,
                 "cart": {
                   "items": [
                     {
@@ -23379,9 +23379,9 @@
             [
               "done",
               {
-                "conversation_id": "9debce80-09b6-48b4-b5d8-8f0fff817fa3",
+                "conversation_id": "f473e28d-7100-4607-85c8-0048e1572eea",
                 "tool_calls": 20,
-                "latency_ms": 427,
+                "latency_ms": 481,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -23394,12 +23394,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 9666dded. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 8e42c22a. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "9debce80-09b6-48b4-b5d8-8f0fff817fa3",
+                "conversation_id": "f473e28d-7100-4607-85c8-0048e1572eea",
                 "provider": "openai"
               }
             ],
@@ -23408,7 +23408,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "eab9595d-64a1-49f6-a694-ce446a088e33",
+                  "confirmation_id": "98378ba9-47b3-43e6-900b-cb48a137df3d",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -23419,9 +23419,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "9666dded-67f8-4cc6-a4d4-545181f863f2",
+                  "order_id": "8e42c22a-8fc4-43c9-9652-d5f673c4b88c",
                   "status": "PLACED",
-                  "created_at": 1798367465.4126747,
+                  "created_at": 1798369134.6182754,
                   "cart": {
                     "items": [
                       {
@@ -23456,7 +23456,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367465.413834
+                      "at": 1798369134.6192584
                     }
                   ],
                   "delivery": {
@@ -23475,15 +23475,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 9666dded. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 8e42c22a. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "9debce80-09b6-48b4-b5d8-8f0fff817fa3",
+                "conversation_id": "f473e28d-7100-4607-85c8-0048e1572eea",
                 "tool_calls": 1,
-                "latency_ms": 64,
+                "latency_ms": 78,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -23506,7 +23506,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 9,
-      "latency_ms": 319,
+      "latency_ms": 390,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -23523,7 +23523,7 @@
             [
               "conversation",
               {
-                "conversation_id": "5dd0b40a-6674-47c0-bce6-75e475a375fa",
+                "conversation_id": "c6f10193-71c0-4098-9739-d3ae54779408",
                 "provider": "openai"
               }
             ],
@@ -25431,8 +25431,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "2ab1108b-9f3a-45a4-b3eb-438bf06f3404",
-                  "expires_at": 1798367765.6554255,
+                  "confirmation_id": "cf3c2028-6789-4ca8-822c-58e0383ae850",
+                  "expires_at": 1798369434.8812144,
                   "cart": {
                     "items": [
                       {
@@ -25471,8 +25471,8 @@
             [
               "preview",
               {
-                "confirmation_id": "2ab1108b-9f3a-45a4-b3eb-438bf06f3404",
-                "expires_at": 1798367765.6554255,
+                "confirmation_id": "cf3c2028-6789-4ca8-822c-58e0383ae850",
+                "expires_at": 1798369434.8812144,
                 "cart": {
                   "items": [
                     {
@@ -25516,9 +25516,9 @@
             [
               "done",
               {
-                "conversation_id": "5dd0b40a-6674-47c0-bce6-75e475a375fa",
+                "conversation_id": "c6f10193-71c0-4098-9739-d3ae54779408",
                 "tool_calls": 8,
-                "latency_ms": 219,
+                "latency_ms": 256,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -25531,12 +25531,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 23ad8188. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 14268a9a. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "5dd0b40a-6674-47c0-bce6-75e475a375fa",
+                "conversation_id": "c6f10193-71c0-4098-9739-d3ae54779408",
                 "provider": "openai"
               }
             ],
@@ -25545,7 +25545,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "2ab1108b-9f3a-45a4-b3eb-438bf06f3404",
+                  "confirmation_id": "cf3c2028-6789-4ca8-822c-58e0383ae850",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -25556,9 +25556,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "23ad8188-972a-4c20-9abf-94472a6442e5",
+                  "order_id": "14268a9a-7fd6-4b19-86a2-9e0130c00f1a",
                   "status": "PLACED",
-                  "created_at": 1798367465.7272015,
+                  "created_at": 1798369135.0045238,
                   "cart": {
                     "items": [
                       {
@@ -25591,7 +25591,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367465.7285178
+                      "at": 1798369135.0062387
                     }
                   ],
                   "delivery": {
@@ -25610,15 +25610,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 23ad8188. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 14268a9a. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "5dd0b40a-6674-47c0-bce6-75e475a375fa",
+                "conversation_id": "c6f10193-71c0-4098-9739-d3ae54779408",
                 "tool_calls": 1,
-                "latency_ms": 74,
+                "latency_ms": 93,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -25641,7 +25641,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 15,
-      "latency_ms": 458,
+      "latency_ms": 745,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -25658,7 +25658,7 @@
             [
               "conversation",
               {
-                "conversation_id": "bb3db78f-3f99-47cc-ab97-70418cb7de2b",
+                "conversation_id": "99885cfb-e44b-4c78-8474-e938900e7ac6",
                 "provider": "openai"
               }
             ],
@@ -27908,8 +27908,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "b5c2d3bb-ebfb-4112-bff9-993ca8a8c3f5",
-                  "expires_at": 1798367766.1332777,
+                  "confirmation_id": "f10e91ca-b08f-4ca8-ba42-20c5883b756a",
+                  "expires_at": 1798369435.6153398,
                   "cart": {
                     "items": [
                       {
@@ -27948,8 +27948,8 @@
             [
               "preview",
               {
-                "confirmation_id": "b5c2d3bb-ebfb-4112-bff9-993ca8a8c3f5",
-                "expires_at": 1798367766.1332777,
+                "confirmation_id": "f10e91ca-b08f-4ca8-ba42-20c5883b756a",
+                "expires_at": 1798369435.6153398,
                 "cart": {
                   "items": [
                     {
@@ -27993,9 +27993,9 @@
             [
               "done",
               {
-                "conversation_id": "bb3db78f-3f99-47cc-ab97-70418cb7de2b",
+                "conversation_id": "99885cfb-e44b-4c78-8474-e938900e7ac6",
                 "tool_calls": 14,
-                "latency_ms": 373,
+                "latency_ms": 580,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -28008,12 +28008,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 15aa1a8a. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 94b67716. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "bb3db78f-3f99-47cc-ab97-70418cb7de2b",
+                "conversation_id": "99885cfb-e44b-4c78-8474-e938900e7ac6",
                 "provider": "openai"
               }
             ],
@@ -28022,7 +28022,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "b5c2d3bb-ebfb-4112-bff9-993ca8a8c3f5",
+                  "confirmation_id": "f10e91ca-b08f-4ca8-ba42-20c5883b756a",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -28033,9 +28033,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "15aa1a8a-0ab7-45d6-9c9a-3556495ebf61",
+                  "order_id": "94b67716-0179-4ebf-b503-ca70019494be",
                   "status": "PLACED",
-                  "created_at": 1798367466.1891277,
+                  "created_at": 1798369135.7523026,
                   "cart": {
                     "items": [
                       {
@@ -28068,7 +28068,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367466.1900814
+                      "at": 1798369135.753131
                     }
                   ],
                   "delivery": {
@@ -28087,15 +28087,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 15aa1a8a. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 94b67716. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "bb3db78f-3f99-47cc-ab97-70418cb7de2b",
+                "conversation_id": "99885cfb-e44b-4c78-8474-e938900e7ac6",
                 "tool_calls": 1,
-                "latency_ms": 60,
+                "latency_ms": 132,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -28118,7 +28118,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 90,
+      "latency_ms": 111,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -28134,7 +28134,7 @@
             [
               "conversation",
               {
-                "conversation_id": "a3d3c79f-59da-4e89-8917-cdc7be8658e6",
+                "conversation_id": "ba9f5e9b-9696-45aa-90eb-55ddde1c1ee1",
                 "provider": "openai"
               }
             ],
@@ -28201,9 +28201,9 @@
             [
               "done",
               {
-                "conversation_id": "a3d3c79f-59da-4e89-8917-cdc7be8658e6",
+                "conversation_id": "ba9f5e9b-9696-45aa-90eb-55ddde1c1ee1",
                 "tool_calls": 2,
-                "latency_ms": 72,
+                "latency_ms": 86,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -28226,7 +28226,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 25,
+      "latency_ms": 33,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -28242,7 +28242,7 @@
             [
               "conversation",
               {
-                "conversation_id": "f5dae6df-1ee8-4d66-9bf8-3ae951f25e07",
+                "conversation_id": "01f81808-d2e7-4eac-a2a4-9e047a5c2c49",
                 "provider": "openai"
               }
             ],
@@ -28255,9 +28255,9 @@
             [
               "done",
               {
-                "conversation_id": "f5dae6df-1ee8-4d66-9bf8-3ae951f25e07",
+                "conversation_id": "01f81808-d2e7-4eac-a2a4-9e047a5c2c49",
                 "tool_calls": 0,
-                "latency_ms": 7,
+                "latency_ms": 10,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -28280,7 +28280,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 77,
+      "latency_ms": 76,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -28296,7 +28296,7 @@
             [
               "conversation",
               {
-                "conversation_id": "453d9d7d-bfbd-4646-87dc-5443fa6a7d20",
+                "conversation_id": "fe184e6a-9833-4aea-86c1-a02224c55892",
                 "provider": "openai"
               }
             ],
@@ -28336,7 +28336,7 @@
             [
               "done",
               {
-                "conversation_id": "453d9d7d-bfbd-4646-87dc-5443fa6a7d20",
+                "conversation_id": "fe184e6a-9833-4aea-86c1-a02224c55892",
                 "tool_calls": 1,
                 "latency_ms": 57,
                 "input_tokens": 0,
@@ -28361,7 +28361,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 8,
-      "latency_ms": 360,
+      "latency_ms": 303,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -28378,7 +28378,7 @@
             [
               "conversation",
               {
-                "conversation_id": "f187b6c6-40fe-4fda-9ebd-ae9a252b5e02",
+                "conversation_id": "c09315c7-40fd-4501-a06a-e4d45d87f9d6",
                 "provider": "openai"
               }
             ],
@@ -28993,8 +28993,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "763cbddf-e0fb-417d-964a-e3f2ec353511",
-                  "expires_at": 1798367766.651946,
+                  "confirmation_id": "f6212884-6e25-46bd-a920-b9810138185e",
+                  "expires_at": 1798369436.1818764,
                   "cart": {
                     "items": [
                       {
@@ -29036,8 +29036,8 @@
             [
               "preview",
               {
-                "confirmation_id": "763cbddf-e0fb-417d-964a-e3f2ec353511",
-                "expires_at": 1798367766.651946,
+                "confirmation_id": "f6212884-6e25-46bd-a920-b9810138185e",
+                "expires_at": 1798369436.1818764,
                 "cart": {
                   "items": [
                     {
@@ -29084,9 +29084,9 @@
             [
               "done",
               {
-                "conversation_id": "f187b6c6-40fe-4fda-9ebd-ae9a252b5e02",
+                "conversation_id": "c09315c7-40fd-4501-a06a-e4d45d87f9d6",
                 "tool_calls": 7,
-                "latency_ms": 253,
+                "latency_ms": 177,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -29099,12 +29099,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 397dc122. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is ce57c16a. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "f187b6c6-40fe-4fda-9ebd-ae9a252b5e02",
+                "conversation_id": "c09315c7-40fd-4501-a06a-e4d45d87f9d6",
                 "provider": "openai"
               }
             ],
@@ -29113,7 +29113,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "763cbddf-e0fb-417d-964a-e3f2ec353511",
+                  "confirmation_id": "f6212884-6e25-46bd-a920-b9810138185e",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -29124,9 +29124,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "397dc122-3749-451e-a09d-8228a6ef4d33",
+                  "order_id": "ce57c16a-df48-4c34-b59d-2ee135ceb1fd",
                   "status": "PLACED",
-                  "created_at": 1798367466.7358577,
+                  "created_at": 1798369136.2519727,
                   "cart": {
                     "items": [
                       {
@@ -29162,7 +29162,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367466.7369332
+                      "at": 1798369136.252831
                     }
                   ],
                   "delivery": {
@@ -29181,15 +29181,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 397dc122. I’ll keep you updated here."
+                "delta": "Order placed! Your order is ce57c16a. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "f187b6c6-40fe-4fda-9ebd-ae9a252b5e02",
+                "conversation_id": "c09315c7-40fd-4501-a06a-e4d45d87f9d6",
                 "tool_calls": 1,
-                "latency_ms": 77,
+                "latency_ms": 82,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -29212,7 +29212,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 19,
-      "latency_ms": 553,
+      "latency_ms": 623,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -29229,7 +29229,7 @@
             [
               "conversation",
               {
-                "conversation_id": "b3496862-dc49-42fc-af87-69ac6d4a258e",
+                "conversation_id": "98879af0-8990-439c-a75c-05a523a77362",
                 "provider": "openai"
               }
             ],
@@ -32077,8 +32077,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "a0c51dde-dcea-4ede-8c40-53b7b3938271",
-                  "expires_at": 1798367767.2226083,
+                  "confirmation_id": "2089821b-baf4-4957-90bf-6f49b3fc793f",
+                  "expires_at": 1798369436.8040407,
                   "cart": {
                     "items": [
                       {
@@ -32117,8 +32117,8 @@
             [
               "preview",
               {
-                "confirmation_id": "a0c51dde-dcea-4ede-8c40-53b7b3938271",
-                "expires_at": 1798367767.2226083,
+                "confirmation_id": "2089821b-baf4-4957-90bf-6f49b3fc793f",
+                "expires_at": 1798369436.8040407,
                 "cart": {
                   "items": [
                     {
@@ -32162,9 +32162,9 @@
             [
               "done",
               {
-                "conversation_id": "b3496862-dc49-42fc-af87-69ac6d4a258e",
+                "conversation_id": "98879af0-8990-439c-a75c-05a523a77362",
                 "tool_calls": 18,
-                "latency_ms": 459,
+                "latency_ms": 478,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -32177,12 +32177,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 456ac19e. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is e5fb3380. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "b3496862-dc49-42fc-af87-69ac6d4a258e",
+                "conversation_id": "98879af0-8990-439c-a75c-05a523a77362",
                 "provider": "openai"
               }
             ],
@@ -32191,7 +32191,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "a0c51dde-dcea-4ede-8c40-53b7b3938271",
+                  "confirmation_id": "2089821b-baf4-4957-90bf-6f49b3fc793f",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -32202,9 +32202,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "456ac19e-784c-43a0-9121-7c2fde016b18",
+                  "order_id": "e5fb3380-7683-4450-84ab-d8e3b9f0feab",
                   "status": "PLACED",
-                  "created_at": 1798367467.293077,
+                  "created_at": 1798369136.89478,
                   "cart": {
                     "items": [
                       {
@@ -32237,7 +32237,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367467.293965
+                      "at": 1798369136.8960893
                     }
                   ],
                   "delivery": {
@@ -32256,15 +32256,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 456ac19e. I’ll keep you updated here."
+                "delta": "Order placed! Your order is e5fb3380. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "b3496862-dc49-42fc-af87-69ac6d4a258e",
+                "conversation_id": "98879af0-8990-439c-a75c-05a523a77362",
                 "tool_calls": 1,
-                "latency_ms": 68,
+                "latency_ms": 80,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -32287,7 +32287,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 86,
+      "latency_ms": 84,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -32303,7 +32303,7 @@
             [
               "conversation",
               {
-                "conversation_id": "95080c6f-9033-4a6a-93be-7a5b06915e5a",
+                "conversation_id": "44e8b029-bbee-47d8-af25-832e22af13d3",
                 "provider": "openai"
               }
             ],
@@ -32370,9 +32370,9 @@
             [
               "done",
               {
-                "conversation_id": "95080c6f-9033-4a6a-93be-7a5b06915e5a",
+                "conversation_id": "44e8b029-bbee-47d8-af25-832e22af13d3",
                 "tool_calls": 2,
-                "latency_ms": 69,
+                "latency_ms": 66,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -32395,7 +32395,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 14,
-      "latency_ms": 393,
+      "latency_ms": 423,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -32412,7 +32412,7 @@
             [
               "conversation",
               {
-                "conversation_id": "8f483f9f-fa8a-4752-87e7-e4eb92e1271e",
+                "conversation_id": "e9ecb1e8-c39c-4afe-a5a1-074e848d15ac",
                 "provider": "openai"
               }
             ],
@@ -34610,8 +34610,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "c4c252d9-478b-402d-8fb8-e951b8ffb1ee",
-                  "expires_at": 1798367767.7162867,
+                  "confirmation_id": "837b01fa-da5b-450e-bc82-f0a84b938ce8",
+                  "expires_at": 1798369437.3388338,
                   "cart": {
                     "items": [
                       {
@@ -34650,8 +34650,8 @@
             [
               "preview",
               {
-                "confirmation_id": "c4c252d9-478b-402d-8fb8-e951b8ffb1ee",
-                "expires_at": 1798367767.7162867,
+                "confirmation_id": "837b01fa-da5b-450e-bc82-f0a84b938ce8",
+                "expires_at": 1798369437.3388338,
                 "cart": {
                   "items": [
                     {
@@ -34695,9 +34695,9 @@
             [
               "done",
               {
-                "conversation_id": "8f483f9f-fa8a-4752-87e7-e4eb92e1271e",
+                "conversation_id": "e9ecb1e8-c39c-4afe-a5a1-074e848d15ac",
                 "tool_calls": 13,
-                "latency_ms": 313,
+                "latency_ms": 324,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -34710,12 +34710,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 2702dffe. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 60b44334. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "8f483f9f-fa8a-4752-87e7-e4eb92e1271e",
+                "conversation_id": "e9ecb1e8-c39c-4afe-a5a1-074e848d15ac",
                 "provider": "openai"
               }
             ],
@@ -34724,7 +34724,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "c4c252d9-478b-402d-8fb8-e951b8ffb1ee",
+                  "confirmation_id": "837b01fa-da5b-450e-bc82-f0a84b938ce8",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -34735,9 +34735,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "2702dffe-cdb2-4691-8142-355f81736917",
+                  "order_id": "60b44334-0297-48a4-8286-207739990d7b",
                   "status": "PLACED",
-                  "created_at": 1798367467.7756035,
+                  "created_at": 1798369137.4090862,
                   "cart": {
                     "items": [
                       {
@@ -34770,7 +34770,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367467.7766206
+                      "at": 1798369137.4100738
                     }
                   ],
                   "delivery": {
@@ -34789,15 +34789,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 2702dffe. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 60b44334. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "8f483f9f-fa8a-4752-87e7-e4eb92e1271e",
+                "conversation_id": "e9ecb1e8-c39c-4afe-a5a1-074e848d15ac",
                 "tool_calls": 1,
-                "latency_ms": 59,
+                "latency_ms": 68,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -34820,7 +34820,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 79,
+      "latency_ms": 91,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -34836,7 +34836,7 @@
             [
               "conversation",
               {
-                "conversation_id": "053ed29e-cdf0-477d-b94d-2d005394b840",
+                "conversation_id": "cff4fbcc-ad30-4806-9d38-4ae438659ef8",
                 "provider": "openai"
               }
             ],
@@ -34903,9 +34903,9 @@
             [
               "done",
               {
-                "conversation_id": "053ed29e-cdf0-477d-b94d-2d005394b840",
+                "conversation_id": "cff4fbcc-ad30-4806-9d38-4ae438659ef8",
                 "tool_calls": 2,
-                "latency_ms": 66,
+                "latency_ms": 73,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -34928,7 +34928,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 21,
+      "latency_ms": 31,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -34944,7 +34944,7 @@
             [
               "conversation",
               {
-                "conversation_id": "abcf1868-3162-4602-924a-f2f1c18b7aed",
+                "conversation_id": "0c743cd1-c817-46ef-95ce-995879466c68",
                 "provider": "openai"
               }
             ],
@@ -34957,9 +34957,9 @@
             [
               "done",
               {
-                "conversation_id": "abcf1868-3162-4602-924a-f2f1c18b7aed",
+                "conversation_id": "0c743cd1-c817-46ef-95ce-995879466c68",
                 "tool_calls": 0,
-                "latency_ms": 7,
+                "latency_ms": 10,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -34982,7 +34982,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 65,
+      "latency_ms": 87,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -34998,7 +34998,7 @@
             [
               "conversation",
               {
-                "conversation_id": "c743c398-67c7-4b49-ada5-50fd56e8e535",
+                "conversation_id": "8c1dc0bb-71c4-4e2e-b7c4-7353b207ade3",
                 "provider": "openai"
               }
             ],
@@ -35038,9 +35038,9 @@
             [
               "done",
               {
-                "conversation_id": "c743c398-67c7-4b49-ada5-50fd56e8e535",
+                "conversation_id": "8c1dc0bb-71c4-4e2e-b7c4-7353b207ade3",
                 "tool_calls": 1,
-                "latency_ms": 52,
+                "latency_ms": 67,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -35063,7 +35063,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 84,
+      "latency_ms": 110,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -35079,7 +35079,7 @@
             [
               "conversation",
               {
-                "conversation_id": "1a2d4cb9-e857-4d55-9061-2d3fe290523f",
+                "conversation_id": "f67b2e33-104a-4f04-aa92-d194f9bf83d7",
                 "provider": "openai"
               }
             ],
@@ -35146,9 +35146,9 @@
             [
               "done",
               {
-                "conversation_id": "1a2d4cb9-e857-4d55-9061-2d3fe290523f",
+                "conversation_id": "f67b2e33-104a-4f04-aa92-d194f9bf83d7",
                 "tool_calls": 2,
-                "latency_ms": 71,
+                "latency_ms": 88,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -35171,7 +35171,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 24,
-      "latency_ms": 574,
+      "latency_ms": 665,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -35188,7 +35188,7 @@
             [
               "conversation",
               {
-                "conversation_id": "fdd03195-cbfc-4f37-91fa-bded65d718a4",
+                "conversation_id": "42c0a061-4e5a-402e-bddc-dafc388dac03",
                 "provider": "openai"
               }
             ],
@@ -39465,8 +39465,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "fe278edc-2312-4db5-a131-06e02ce21dce",
-                  "expires_at": 1798367768.5365596,
+                  "confirmation_id": "4ee5c650-bf72-4e1b-a84e-0ae65973d4c4",
+                  "expires_at": 1798369438.3192382,
                   "cart": {
                     "items": [
                       {
@@ -39507,8 +39507,8 @@
             [
               "preview",
               {
-                "confirmation_id": "fe278edc-2312-4db5-a131-06e02ce21dce",
-                "expires_at": 1798367768.5365596,
+                "confirmation_id": "4ee5c650-bf72-4e1b-a84e-0ae65973d4c4",
+                "expires_at": 1798369438.3192382,
                 "cart": {
                   "items": [
                     {
@@ -39554,9 +39554,9 @@
             [
               "done",
               {
-                "conversation_id": "fdd03195-cbfc-4f37-91fa-bded65d718a4",
+                "conversation_id": "42c0a061-4e5a-402e-bddc-dafc388dac03",
                 "tool_calls": 23,
-                "latency_ms": 492,
+                "latency_ms": 564,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -39569,12 +39569,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 82304408. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 5a4c79f0. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "fdd03195-cbfc-4f37-91fa-bded65d718a4",
+                "conversation_id": "42c0a061-4e5a-402e-bddc-dafc388dac03",
                 "provider": "openai"
               }
             ],
@@ -39583,7 +39583,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "fe278edc-2312-4db5-a131-06e02ce21dce",
+                  "confirmation_id": "4ee5c650-bf72-4e1b-a84e-0ae65973d4c4",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -39594,9 +39594,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "82304408-635f-40b2-b8f3-0db23a6d1c3e",
+                  "order_id": "5a4c79f0-89f7-47b9-9124-e077c84f28e9",
                   "status": "PLACED",
-                  "created_at": 1798367468.5992846,
+                  "created_at": 1798369138.3886554,
                   "cart": {
                     "items": [
                       {
@@ -39631,7 +39631,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367468.6001852
+                      "at": 1798369138.3895078
                     }
                   ],
                   "delivery": {
@@ -39650,15 +39650,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 82304408. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 5a4c79f0. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "fdd03195-cbfc-4f37-91fa-bded65d718a4",
+                "conversation_id": "42c0a061-4e5a-402e-bddc-dafc388dac03",
                 "tool_calls": 1,
-                "latency_ms": 58,
+                "latency_ms": 69,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -39681,7 +39681,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 10,
-      "latency_ms": 309,
+      "latency_ms": 498,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -39698,7 +39698,7 @@
             [
               "conversation",
               {
-                "conversation_id": "7e532ca1-634f-42f3-a3c1-d415344ba16e",
+                "conversation_id": "0afd7787-ff41-48e4-81a3-e99a4f3f45c0",
                 "provider": "openai"
               }
             ],
@@ -42061,8 +42061,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "794a5e8e-0e5f-45e5-ae1c-3870622993a2",
-                  "expires_at": 1798367768.8481224,
+                  "confirmation_id": "06534bb2-4e1e-44a3-a9dd-6d8ac194b902",
+                  "expires_at": 1798369438.7864082,
                   "cart": {
                     "items": [
                       {
@@ -42101,8 +42101,8 @@
             [
               "preview",
               {
-                "confirmation_id": "794a5e8e-0e5f-45e5-ae1c-3870622993a2",
-                "expires_at": 1798367768.8481224,
+                "confirmation_id": "06534bb2-4e1e-44a3-a9dd-6d8ac194b902",
+                "expires_at": 1798369438.7864082,
                 "cart": {
                   "items": [
                     {
@@ -42146,9 +42146,9 @@
             [
               "done",
               {
-                "conversation_id": "7e532ca1-634f-42f3-a3c1-d415344ba16e",
+                "conversation_id": "0afd7787-ff41-48e4-81a3-e99a4f3f45c0",
                 "tool_calls": 9,
-                "latency_ms": 228,
+                "latency_ms": 372,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -42161,12 +42161,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is de482702. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 6b797113. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "7e532ca1-634f-42f3-a3c1-d415344ba16e",
+                "conversation_id": "0afd7787-ff41-48e4-81a3-e99a4f3f45c0",
                 "provider": "openai"
               }
             ],
@@ -42175,7 +42175,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "794a5e8e-0e5f-45e5-ae1c-3870622993a2",
+                  "confirmation_id": "06534bb2-4e1e-44a3-a9dd-6d8ac194b902",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -42186,9 +42186,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "de482702-aaea-474d-9902-65ac2da35fec",
+                  "order_id": "6b797113-9d9a-40c0-a297-0c83ca792561",
                   "status": "PLACED",
-                  "created_at": 1798367468.908485,
+                  "created_at": 1798369138.856995,
                   "cart": {
                     "items": [
                       {
@@ -42221,7 +42221,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367468.9098775
+                      "at": 1798369138.858399
                     }
                   ],
                   "delivery": {
@@ -42240,15 +42240,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is de482702. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 6b797113. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "7e532ca1-634f-42f3-a3c1-d415344ba16e",
+                "conversation_id": "0afd7787-ff41-48e4-81a3-e99a4f3f45c0",
                 "tool_calls": 1,
-                "latency_ms": 59,
+                "latency_ms": 64,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -42271,7 +42271,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 17,
-      "latency_ms": 464,
+      "latency_ms": 710,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -42288,7 +42288,7 @@
             [
               "conversation",
               {
-                "conversation_id": "ee611963-365a-4e01-9a0e-eee7d699b75e",
+                "conversation_id": "b6bbc98a-7dcd-423f-8d3f-a61016c30578",
                 "provider": "openai"
               }
             ],
@@ -45081,8 +45081,8 @@
               {
                 "name": "preview_order",
                 "result": {
-                  "confirmation_id": "a9e55d0f-d5b3-499a-8e3e-e4e60eaaf59c",
-                  "expires_at": 1798367769.2796862,
+                  "confirmation_id": "941a16db-15c3-43c3-adff-c37e678d1193",
+                  "expires_at": 1798369439.5136197,
                   "cart": {
                     "items": [
                       {
@@ -45121,8 +45121,8 @@
             [
               "preview",
               {
-                "confirmation_id": "a9e55d0f-d5b3-499a-8e3e-e4e60eaaf59c",
-                "expires_at": 1798367769.2796862,
+                "confirmation_id": "941a16db-15c3-43c3-adff-c37e678d1193",
+                "expires_at": 1798369439.5136197,
                 "cart": {
                   "items": [
                     {
@@ -45166,9 +45166,9 @@
             [
               "done",
               {
-                "conversation_id": "ee611963-365a-4e01-9a0e-eee7d699b75e",
+                "conversation_id": "b6bbc98a-7dcd-423f-8d3f-a61016c30578",
                 "tool_calls": 16,
-                "latency_ms": 353,
+                "latency_ms": 507,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -45181,12 +45181,12 @@
         },
         {
           "user": "yes",
-          "assistant": "Order placed! Your order is 8d72dba6. I’ll keep you updated here.",
+          "assistant": "Order placed! Your order is 8d5e29df. I’ll keep you updated here.",
           "events": [
             [
               "conversation",
               {
-                "conversation_id": "ee611963-365a-4e01-9a0e-eee7d699b75e",
+                "conversation_id": "b6bbc98a-7dcd-423f-8d3f-a61016c30578",
                 "provider": "openai"
               }
             ],
@@ -45195,7 +45195,7 @@
               {
                 "name": "place_order",
                 "arguments": {
-                  "confirmation_id": "a9e55d0f-d5b3-499a-8e3e-e4e60eaaf59c",
+                  "confirmation_id": "941a16db-15c3-43c3-adff-c37e678d1193",
                   "high_value_approved": false,
                   "budget_approved": false
                 }
@@ -45206,9 +45206,9 @@
               {
                 "name": "place_order",
                 "result": {
-                  "order_id": "8d72dba6-437c-4030-b435-8a06e2a22770",
+                  "order_id": "8d5e29df-e9af-40ff-a3ca-5873b6f4d49e",
                   "status": "PLACED",
-                  "created_at": 1798367469.3635473,
+                  "created_at": 1798369139.595444,
                   "cart": {
                     "items": [
                       {
@@ -45241,7 +45241,7 @@
                   "history": [
                     {
                       "status": "PLACED",
-                      "at": 1798367469.3648224
+                      "at": 1798369139.5966454
                     }
                   ],
                   "delivery": {
@@ -45260,15 +45260,15 @@
             [
               "text",
               {
-                "delta": "Order placed! Your order is 8d72dba6. I’ll keep you updated here."
+                "delta": "Order placed! Your order is 8d5e29df. I’ll keep you updated here."
               }
             ],
             [
               "done",
               {
-                "conversation_id": "ee611963-365a-4e01-9a0e-eee7d699b75e",
+                "conversation_id": "b6bbc98a-7dcd-423f-8d3f-a61016c30578",
                 "tool_calls": 1,
-                "latency_ms": 87,
+                "latency_ms": 64,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -45291,7 +45291,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 2,
-      "latency_ms": 89,
+      "latency_ms": 114,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -45307,7 +45307,7 @@
             [
               "conversation",
               {
-                "conversation_id": "e3f1d6f3-53bf-43bb-86ba-b931f3af97d9",
+                "conversation_id": "dc6458ac-d3ad-4c8d-9537-8f181ba26341",
                 "provider": "openai"
               }
             ],
@@ -45374,9 +45374,9 @@
             [
               "done",
               {
-                "conversation_id": "e3f1d6f3-53bf-43bb-86ba-b931f3af97d9",
+                "conversation_id": "dc6458ac-d3ad-4c8d-9537-8f181ba26341",
                 "tool_calls": 2,
-                "latency_ms": 72,
+                "latency_ms": 93,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -45399,7 +45399,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 0,
-      "latency_ms": 20,
+      "latency_ms": 30,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -45415,7 +45415,7 @@
             [
               "conversation",
               {
-                "conversation_id": "29c289ce-d0b4-431b-9941-0e8a22806eb4",
+                "conversation_id": "bd926967-4010-42ab-8f2a-2cd06b842c9a",
                 "provider": "openai"
               }
             ],
@@ -45428,9 +45428,9 @@
             [
               "done",
               {
-                "conversation_id": "29c289ce-d0b4-431b-9941-0e8a22806eb4",
+                "conversation_id": "bd926967-4010-42ab-8f2a-2cd06b842c9a",
                 "tool_calls": 0,
-                "latency_ms": 6,
+                "latency_ms": 10,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,
@@ -45453,7 +45453,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 64,
+      "latency_ms": 73,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0.0,
@@ -45469,7 +45469,7 @@
             [
               "conversation",
               {
-                "conversation_id": "43e675f8-d0f2-4b4d-89ab-f7e7ddf48dce",
+                "conversation_id": "a51a58e4-eff1-44b8-8390-3fa675472da4",
                 "provider": "openai"
               }
             ],
@@ -45509,9 +45509,9 @@
             [
               "done",
               {
-                "conversation_id": "43e675f8-d0f2-4b4d-89ab-f7e7ddf48dce",
+                "conversation_id": "a51a58e4-eff1-44b8-8390-3fa675472da4",
                 "tool_calls": 1,
-                "latency_ms": 50,
+                "latency_ms": 48,
                 "input_tokens": 0,
                 "output_tokens": 0,
                 "cost_usd": 0.0,

@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   description:
     "Discover restaurants near you, find your next favourite meal with Genie, and follow every step of your order.",
   icons: { icon: "/favicon.svg" },
+  other: {
+    "twiggy-api-origin":
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+  },
 };
 export default function RootLayout({
   children,

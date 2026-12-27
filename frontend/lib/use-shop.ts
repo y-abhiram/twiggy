@@ -235,26 +235,56 @@ export function useShop() {
     if (!token || !activeKey) return;
     const controllers = activeKey.split(",").map((id) => {
       const c = new AbortController();
-      fetch(`${API}/api/orders/${id}/events`, {
-        headers: { Authorization: `Bearer ${token}` },
-        signal: c.signal,
-      })
-        .then((r) =>
-          consumeSSE(r, (name, data) => {
-            if (name === "order_status") {
-              setOrders((previous) =>
-                previous.map((o) => (o.order_id === id ? (data as Order) : o)),
+      let terminal = false;
+      async function listen() {
+        let failures = 0;
+        while (!c.signal.aborted && !terminal) {
+          try {
+            const response = await fetch(`${API}/api/orders/${id}/events`, {
+              headers: { Authorization: `Bearer ${token}` },
+              signal: c.signal,
+            });
+            await consumeSSE(response, (name, data) => {
+              if (name === "order_status") {
+                failures = 0;
+                terminal = ["DELIVERED", "CANCELLED"].includes(
+                  String(data.status),
+                );
+                setOrders((previous) =>
+                  previous.map((o) =>
+                    o.order_id === id ? (data as Order) : o,
+                  ),
+                );
+              }
+            });
+          } catch (e) {
+            if (c.signal.aborted) return;
+            if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
+              notify(
+                "Live tracking is unavailable. Sign in again or refresh your orders.",
+                "error",
               );
+              return;
             }
-          }),
-        )
-        .catch((e) => {
-          if (e.name !== "AbortError")
-            notify(
-              "Live updates paused. Open your orders to refresh the status.",
-              "error",
+            if (++failures === 1)
+              notify("Reconnecting live order updates…", "error");
+          }
+          if (c.signal.aborted || terminal) return;
+          await new Promise<void>((resolve) => {
+            const finish = () => {
+              clearTimeout(timer);
+              c.signal.removeEventListener("abort", finish);
+              resolve();
+            };
+            const timer = setTimeout(
+              finish,
+              Math.min(15000, 1000 * 2 ** Math.min(failures, 4)),
             );
-        });
+            c.signal.addEventListener("abort", finish, { once: true });
+          });
+        }
+      }
+      void listen();
       return c;
     });
     return () => controllers.forEach((c) => c.abort());

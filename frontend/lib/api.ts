@@ -1,5 +1,8 @@
 import type { ProfileData } from "./types";
-export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const configuredOrigin =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API =
+  configuredOrigin === "same-origin" ? "" : configuredOrigin.replace(/\/$/, "");
 export class ApiError extends Error {
   constructor(
     message: string,

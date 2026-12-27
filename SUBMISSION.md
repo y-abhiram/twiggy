@@ -2,7 +2,7 @@
 
 Repository: https://github.com/y-abhiram/twiggy — verified public, created **2026-12-23 16:57:34 UTC**. Compare that time with your brief-unlock time before submitting; the unlock time is not recorded here. Production verification is complete; cloud deployment and public HTTPS verification remain pending.
 
-For the current Vercel frontend plus Render backend layout, see [architecture diagrams](ARCHITECTURE.md) and the [Vercel deployment flow](VERCEL_DEPLOYMENT.md).
+The preferred target is now one Vercel project for Next.js, FastAPI/MCP and the simulator daemon, with external Marketplace PostgreSQL. See [architecture diagrams](ARCHITECTURE.md), the [Vercel deployment flow](VERCEL_DEPLOYMENT.md) and [current verification](reports/VERCEL_VERIFICATION.md). Render remains optional.
 
 ## Requirement evidence
 
@@ -52,20 +52,24 @@ The strict evaluator returns exit code 2 for any failed intent, including unavai
 
 ## Deployment preparation
 
-`render.yaml` defines the Next.js web service, FastAPI service, simulator worker and PostgreSQL. It uses paid service plans; review actual hosting cost before deploying. Automatic deployment is disabled. Configuration follows the [Render Blueprint reference](https://render.com/docs/blueprint-spec); the YAML passes the published JSON schema. Native and Docker production builds passed. The complete production container stack passed browser, MCP, concurrency, tracking, image and live GPT checks; see `reports/DEPLOYMENT_VERIFICATION.md`. No cloud resources have been created.
+The repository-root `vercel.json` defines the preferred Vercel deployment. Local production verification passed 88 backend tests, 16 shared-origin browser journeys, database preparation and migration drift, official MCP/Inspector, shared-cart races, concurrent checkout and worker SSE. See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the dashboard setup and [verification evidence](reports/VERCEL_VERIFICATION.md) for its limits. Vercel cloud builds/public checks remain pending. The existing Render blueprints are an optional alternative.
 
-1. Push the reviewed revision to the public repository when publication is authorized.
-2. Create a Render Blueprint from `render.yaml`. Set the API `PUBLIC_API_URL` to its assigned HTTPS origin and `CORS_ORIGINS` to a JSON list containing the frontend HTTPS origin.
-3. Set the frontend `NEXT_PUBLIC_API_URL` to the API's HTTPS origin **before its build**. If the API URL changes, rebuild the frontend.
-4. Keep `MCP_INTERNAL_URL=http://127.0.0.1:8000/mcp`. Render generates `JWT_SECRET`; API and worker share PostgreSQL. API pre-deployment runs migrations and seeding.
-5. Add your working `OPENAI_API_KEY` on the API service; the blueprint defaults to `openai`. Groq/Gemini are optional: add `GROQ_API_KEY` / `GEMINI_API_KEY` on the API service after obtaining working credentials. The blueprint does not require these optional secrets. Routine chat/manual shopping work without any provider key. Keep `EVAL_ENABLED=true` for grading; disable the evaluator endpoint afterwards.
-6. Verify the public API health, frontend, test-token contract and all MCP tools from a real client. Run the following against the deployed revision (the first command makes no LLM requests):
+1. Publish the reviewed revision to `y-abhiram/twiggy` and use branch `main`.
+2. Connect external PostgreSQL through the Vercel Marketplace. Set runtime `DATABASE_URL`, a random `JWT_SECRET`, `ENVIRONMENT=production`, `NEXT_PUBLIC_API_URL=same-origin`, `PUBLIC_API_URL` to the canonical Vercel origin, and `CORS_ORIGINS` to that exact origin in a JSON array.
+3. Change the existing Vercel project's Root Directory from `frontend` to `.`. Clear previous frontend-specific project build overrides. Root `vercel.json` defines the services, rewrites and daemon. Leave `PORT` unset and use `MCP_INTERNAL_URL=http://127.0.0.1:80/mcp`.
+4. Run `python scripts/prepare_database.py` with `TWIGGY_DEPLOY_DATABASE_URL` explicitly set to the deployment database's direct connection URL. Migrations/seeding happen before promotion, never during a frontend build or API cold start.
+5. Set a working provider key if needed. Routine shopping works without one. Keep `EVAL_ENABLED=true` for grading. Configure runtime database pools and the worker as described in the deployment guide.
+6. Deploy Production and confirm one simulator daemon instance is running. Check applicable beta support and usage quota. Run these against the public origin:
 
    ```bash
-   python scripts/check_deployment.py --api-url https://<api-host> --web-url https://<web-host>
-   python scripts/check_providers.py --base-url https://<api-host> --provider openai --suite
-   python scripts/eval.py --base-url https://<api-host> --limit 40
+   python scripts/check_deployment.py --api-url https://YOUR-APP.vercel.app --web-url https://YOUR-APP.vercel.app
+   python scripts/check_groups.py --base-url https://YOUR-APP.vercel.app
+   TWIGGY_API_URL=https://YOUR-APP.vercel.app python scripts/check_runtime.py
+   python scripts/check_providers.py --base-url https://YOUR-APP.vercel.app --provider openai --suite
+   python scripts/eval.py --base-url https://YOUR-APP.vercel.app --limit 40
    ```
-7. Include the public repository, frontend URL, `/mcp` URL, README token instructions and evaluation artifact in the submission.
+
+   The provider suite consumes model quota. Other checks use isolated users and simulated orders. Production must be accessible to the evaluator; Vercel Deployment Protection is separate from application bearer authentication.
+7. Submit the repository, public app URL, same-origin `/mcp` URL, token instructions and evaluation artifact. Public hosting checks remain pending until run against the actual deployment.
 
 A commercial launch would additionally need real merchant inventory, verified allergen/cross-contact data, payments, delivery operations, support and monitoring. Those integrations are outside this challenge's simulated commerce contract.

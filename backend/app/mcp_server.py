@@ -1,3 +1,4 @@
+import os
 from typing import Annotated, Literal
 from pydantic import Field
 from mcp.server.fastmcp import FastMCP
@@ -10,13 +11,23 @@ from . import commerce as c
 from .schemas import SearchOut, MenuOut, CartOut, PreviewOut, OrderOut
 
 host = urlparse(settings().public_api_url).netloc
+deployment_host = os.environ.get("VERCEL_URL", "")
+extra_hosts = [deployment_host] if deployment_host and "/" not in deployment_host else []
 mcp = FastMCP(
     "Twiggy Commerce",
     stateless_http=True,
     json_response=True,
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
-        allowed_hosts=["127.0.0.1:*", "localhost:*", "testserver", host],
+        allowed_hosts=[
+            "127.0.0.1",
+            "127.0.0.1:*",
+            "localhost",
+            "localhost:*",
+            "testserver",
+            host,
+            *extra_hosts,
+        ],
         allowed_origins=[*settings().cors_origins, settings().public_api_url],
     ),
 )
