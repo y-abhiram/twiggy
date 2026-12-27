@@ -17,7 +17,7 @@ flowchart LR
     Worker["Vercel simulator daemon"] --> DB
 ```
 
-The API and daemon reuse `backend/Dockerfile` with different commands. API functions serve HTTP on port 80; the agent calls `http://127.0.0.1:80/mcp` inside that container. The worker runs separately with `python -m app.worker`, finishes its current transaction on SIGTERM and then exits. Next.js remains a native frontend service. Build steps do not modify the database.
+The API and daemon use named stages of `backend/Dockerfile`: `#vercel` owns the API command/port, and `#runtime` runs the configured worker command. API functions serve HTTP on port 80; the agent calls `http://127.0.0.1:80/mcp` inside that container. The worker runs separately with `python -m app.worker`, finishes its current transaction on SIGTERM and then exits. Next.js remains a native frontend service. Build steps do not modify the database.
 
 This configuration uses Vercel Services, Container Runtime and Daemons, currently beta features. Daemons run in **Production**, not Preview or Development. Their provisioned memory counts even while idle; review your plan's usage limits before enabling the one-instance, 1 GiB daemon. The default region is Mumbai (`bom1`); choose a nearby database region or change both the API and daemon regions together.
 
@@ -85,7 +85,7 @@ Use the **direct** connection URL belonging to the same database configured in V
 
 ## 4. Deploy and check the worker
 
-After the settings and database are ready, deploy the latest `main` revision in Vercel. A change to the root directory or environment variables needs a new deployment. In the deployment details, verify that both `web` and `api` services build. In Daemons, verify that `simulator` has one running production instance. Its logs should include `Twiggy simulator started`.
+After the settings and database are ready, deploy the latest `main` revision in Vercel. A change to the root directory or environment variables needs a new deployment. In the deployment details, verify that both `web` and `api` services build. In Daemons, verify that `simulator` has one running production instance. Its logs should include `Twiggy simulator started`. The API image explicitly exposes port 80 and starts `app.bootstrap:app`; no service-level shell command override is needed.
 
 Keep the production application publicly accessible for customers and graders. Vercel Deployment Protection is separate from Twiggy's per-user bearer authentication; a protected deployment cannot be used by the external evaluator without additional access. The health URL is `https://YOUR-APP.vercel.app/api/health`; the MCP endpoint is `https://YOUR-APP.vercel.app/mcp`.
 
@@ -127,3 +127,9 @@ The first public deployment exposed two separate failures: API routes returned `
 Microphone input is browser-side. Interim speech is displayed as “Hearing…” before final words become an editable draft. Browser permission, missing microphone, silence, unsupported language and speech-service network failures now remain visible in the composer. Check Chrome's site microphone permission, system input device and the displayed error. A working text box does not establish that the browser's remote speech service is reachable. Speech is never sent to Genie automatically. Browser error messages do not replace a physical-device test.
 
 If `/api/providers` itself returns `FUNCTION_INVOCATION_FAILED`, open Vercel Logs, select the failed API function and expand the first startup/runtime exception. The public error ID does not reveal the cause. Capture the exception type/message without database URLs, passwords or keys. Check that before attributing the failure to provider quota or the order simulator; the provider-list endpoint makes no LLM requests. Private logs require access to the Vercel account.
+
+### Safe startup health diagnostics
+
+If API initialization fails, the Vercel image now serves HTTP 503 from `/api/health` with a safe `startup.code` and `startup.fields` list. It never includes an environment value, connection string, raw exception or token. Normal application requests remain unavailable. Valid configuration delegates to the original FastAPI app and its authentication/MCP lifecycle.
+
+`CONFIGURATION_INVALID` identifies a malformed setting, `JWT_SECRET_INVALID` identifies the required secret, and `DATABASE_CONFIGURATION_INVALID` identifies the production PostgreSQL URL. Production rejects SQLite, and a Vercel deployment must use `ENVIRONMENT=production`. A malformed `CORS_ORIGINS` should be replaced with a JSON array of exact origins, such as `["https://twiggyy.vercel.app"]`. If the platform still returns `FUNCTION_INVOCATION_FAILED` instead of this JSON response, private Vercel runtime logs are still needed to diagnose infrastructure/startup before the application.

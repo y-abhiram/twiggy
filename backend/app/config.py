@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from functools import lru_cache
 from typing import Literal
@@ -48,6 +49,10 @@ class Settings(BaseSettings):
         return value
 
     def check(self):
+        if os.environ.get("VERCEL") == "1" and self.environment != "production":
+            raise RuntimeError("ENVIRONMENT must be production for the Vercel deployment")
+        if self.environment == "production" and not self.database_url.startswith("postgresql+psycopg://"):
+            raise RuntimeError("DATABASE_URL must be a cloud PostgreSQL connection for production")
         if self.environment == "production" and (
             "development" in self.jwt_secret
             or self.jwt_secret.startswith("replace-")
