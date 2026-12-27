@@ -18,3 +18,9 @@ The live site continued returning `FUNCTION_INVOCATION_FAILED` for API routes wh
 - Actual healthy container: fresh PostgreSQL migration/seed, HTTP 200 health and all eight MCP tools through authenticated search/menu/cart/preview/place/retry/isolation/track/cancel passed.
 
 The next check is the public `/api/health` response after this revision deploys. A safe configuration diagnostic enables correction of the named setting. A continued platform invocation failure still needs the private runtime exception. No cloud secrets or dashboard settings were changed by preparing this revision.
+
+## First live result and origin correction
+
+Revision `b41b7db` restored the live API: `/api/health`, `/api/providers`, catalogue and time-based suggestions returned HTTP 200 on `https://twiggyy.vercel.app`. Eight concurrent checkout requests produced one order, and the actual worker pushed ACCEPTED through SSE. This confirms the port/startup packaging change addressed the opaque invocation failure.
+
+The public contract check then exposed stale manual origin settings: browser preflight failed and external MCP requests received HTTP 421. The next correction derives exact allowed production/deployment origins from trusted Vercel system variables; it does not trust request Host/Origin values or permit wildcard domains. It passed **109 backend tests** plus an actual production-container check with deliberately stale manual settings: the production-domain preflight/MCP client succeeded and an unrelated origin was rejected. The public contract is rerun after this correction deploys.

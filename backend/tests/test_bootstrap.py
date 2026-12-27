@@ -46,3 +46,25 @@ def test_production_requires_postgresql_and_vercel_requires_production(monkeypat
         Settings(_env_file=None, environment="development").check()
     with pytest.raises(RuntimeError, match="DATABASE_URL"):
         Settings(_env_file=None, environment="production", database_url="sqlite:///").check()
+
+
+def test_vercel_domains_are_exact_trusted_origins(monkeypatch):
+    from app.config import deployment_origins
+
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "my-project.vercel.app")
+    monkeypatch.setenv("VERCEL_URL", "my-project-unique.vercel.app")
+    configured = Settings(_env_file=None, cors_origins=["http://localhost:3000"])
+    assert configured.browser_origins == [
+        "http://localhost:3000",
+        "https://my-project.vercel.app",
+        "https://my-project-unique.vercel.app",
+    ]
+    assert deployment_origins() == ["https://my-project.vercel.app", "https://my-project-unique.vercel.app"]
+
+
+def test_invalid_platform_origins_do_not_create_wildcards_or_accept_paths(monkeypatch):
+    from app.config import deployment_origins
+
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "*.vercel.app")
+    monkeypatch.setenv("VERCEL_URL", "https://project.vercel.app/attacker-path")
+    assert deployment_origins() == []

@@ -1,18 +1,16 @@
-import os
 from typing import Annotated, Literal
 from pydantic import Field
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from urllib.parse import urlparse
 from .auth import identity
-from .config import settings
+from .config import settings, deployment_origins
 from .db import SessionLocal
 from . import commerce as c
 from .schemas import SearchOut, MenuOut, CartOut, PreviewOut, OrderOut
 
 host = urlparse(settings().public_api_url).netloc
-deployment_host = os.environ.get("VERCEL_URL", "")
-extra_hosts = [deployment_host] if deployment_host and "/" not in deployment_host else []
+extra_hosts = [urlparse(origin).netloc for origin in deployment_origins()]
 mcp = FastMCP(
     "Twiggy Commerce",
     stateless_http=True,
@@ -28,7 +26,7 @@ mcp = FastMCP(
             host,
             *extra_hosts,
         ],
-        allowed_origins=[*settings().cors_origins, settings().public_api_url],
+        allowed_origins=[*settings().browser_origins, settings().public_api_url],
     ),
 )
 

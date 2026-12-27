@@ -1,11 +1,40 @@
 import os
 from pathlib import Path
 from functools import lru_cache
+from urllib.parse import urlsplit
 from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def deployment_origins():
+    """Exact server-provided project identities, never an incoming Host/Origin header."""
+    origins = []
+    for name in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"):
+        value = os.environ.get(name, "").strip()
+        if not value:
+            continue
+        try:
+            url = urlsplit(value if "://" in value else "https://" + value)
+            if (
+                url.scheme != "https"
+                or not url.hostname
+                or url.username
+                or url.password
+                or url.path not in ("", "/")
+                or url.query
+                or url.fragment
+                or url.port not in (None, 443)
+                or "*" in url.netloc
+                or "\\" in url.netloc
+            ):
+                continue
+            origins.append("https://" + url.hostname.lower())
+        except ValueError:
+            continue
+    return list(dict.fromkeys(origins))
 
 
 class Settings(BaseSettings):
@@ -47,6 +76,10 @@ class Settings(BaseSettings):
             if isinstance(value, str) and value.startswith(prefix):
                 return "postgresql+psycopg://" + value[len(prefix) :]
         return value
+
+    @property
+    def browser_origins(self):
+        return list(dict.fromkeys([*self.cors_origins, *deployment_origins()]))
 
     def check(self):
         if os.environ.get("VERCEL") == "1" and self.environment != "production":
