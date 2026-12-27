@@ -239,3 +239,70 @@ async def test_rate_limit_fallback_previews_once_and_approval_uses_no_model(clie
     assert approved[-1]["data"]["llm_requests"] == 0
     assert len(client.get("/api/orders", headers=headers).json()["orders"]) == 1
     assert calls == ["groq", "openai"]
+
+
+async def test_menu_pruning_keeps_the_exhaustive_best_dish(client, hybrid):
+    from app.execution import Execution
+    from app.planning import FoodPlan
+
+    send, headers, _ = hybrid
+    plan = FoodPlan(action="order", diet="veg", max_total=800)
+    profile = client.get("/api/profile", headers=headers).json()
+    policy = Execution(None, None, profile, {}, [])
+    restaurants = client.get("/api/restaurants?limit=30&max_price=800", headers=headers).json()["restaurants"]
+    exhaustive = []
+    for restaurant in restaurants:
+        if restaurant["cuisine"] == "Desserts":
+            continue
+        dishes = client.get(
+            f"/api/restaurants/{restaurant['id']}/menu?max_price=800", headers=headers
+        ).json()["dishes"]
+        for dish in dishes:
+            if policy.fits(dish, plan):
+                exhaustive.append(
+                    (
+                        dish["price"] <= profile["budget"],
+                        dish["rating"],
+                        restaurant["rating"],
+                        -dish["eta_minutes"],
+                        dish["id"],
+                    )
+                )
+    expected = max(exhaustive, key=lambda item: item[:4])[4]
+    events = await send("vegetarian dinner under 800")
+    preview = next(e["data"] for e in events if e["event"] == "preview")
+    assert preview["cart"]["items"][0]["dish_id"] == expected
+    calls = [e for e in events if e["event"] == "tool_start" and e["data"]["name"] == "get_menu"]
+    assert len(calls) < len(restaurants) // 2
+
+
+async def test_menu_pruning_does_not_skip_a_higher_rated_dish_at_lower_rated_restaurant(client, hybrid):
+    from app.models import Dish, Restaurant
+    from sqlalchemy import select
+
+    send, headers, _ = hybrid
+    with SessionLocal.begin() as db:
+        dish = db.scalar(
+            select(Dish)
+            .join(Restaurant)
+            .where(
+                Restaurant.city == "Bengaluru",
+                Restaurant.is_open.is_(True),
+                Restaurant.cuisine != "Desserts",
+                Dish.veg_type == "veg",
+            )
+            .order_by(Restaurant.rating.asc(), Dish.id)
+            .limit(1)
+        )
+        old_rating, old_price, target = dish.rating, dish.price_paise, dish.id
+        dish.rating, dish.price_paise = 5.0, 10000
+    try:
+        events = await send("vegetarian dinner under 800")
+        preview = next(e["data"] for e in events if e["event"] == "preview")
+        assert preview["cart"]["items"][0]["dish_id"] == target
+        assert preview["cart"]["total"] <= 800
+        assert not client.get("/api/orders", headers=headers).json()["orders"]
+    finally:
+        with SessionLocal.begin() as db:
+            dish = db.get(Dish, target)
+            dish.rating, dish.price_paise = old_rating, old_price

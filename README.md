@@ -98,7 +98,7 @@ OPENAI_MODEL=gpt-4.1-mini
 
 Genie uses a **hybrid route**. Common dish/cuisine/budget requests, quantity edits, safer swaps, previews, confirmations, tracking and cancellation run locally through the actual authenticated MCP endpoint. They require **zero provider calls**. The parser uses catalogue names and general shopping grammar; it does not read evaluation intents or expected answers. Unknown language goes to the provider selected in the dropdown for a typed interpretation call. If that provider is rate limited or unavailable, configured backups are tried sequentially, with at most one request per provider (three total). A validated plan then uses the same bounded MCP executor. The provider cannot execute checkout. Explicit cart constraints are persisted across turns. Tool progress streams over SSE; the final customer reply is an application-rendered message.
 
-Automatic fallback is enabled by `LLM_FALLBACK_ENABLED=true`. The selected provider remains the first choice; remaining configured providers follow OpenAI → Gemini → Groq order, excluding the first choice. Missing keys are skipped. HTTP 429/quota limits and unavailable credentials/models trigger a visible backup attempt; cooldowns respect `Retry-After`. All providers failing produces an explicit error and preserves the cart. Invalid plans, transport failures and commerce actions are not replayed on another provider. Browse/manual/routine ordering and confirmation turns still use zero model requests.
+Automatic fallback is enabled by `LLM_FALLBACK_ENABLED=true`. The selected provider remains the first choice; remaining configured providers follow OpenAI → Gemini → Groq order, excluding the first choice. Missing keys are skipped. HTTP 429/quota limits and unavailable credentials/models trigger a visible backup attempt; cooldowns respect `Retry-After`. All providers failing produces an explicit error and preserves the cart. HTTP 5xx responses and SDK connection/time-out failures can also activate a configured backup. Invalid plans and commerce actions are not replayed on another provider. Browse/manual/routine ordering and confirmation turns still use zero model requests.
 
 Add `OPENAI_API_KEY`, `GEMINI_API_KEY` and `GROQ_API_KEY` in Vercel's **server-side Production environment variables**, then redeploy. Each provider needs valid credentials and available quota. Keep `LLM_PROVIDER=openai` for the default primary, or choose the preferred provider from the chat dropdown. Backups can consume their own quota/balance. The chat shows the provider actually used without changing the preferred selection. `done` reports requested/actual provider, attempt statuses, total requests and per-provider usage. Failed-request cost stays unknown; known token costs are reported separately using the actual provider's rates. The cooldown is per process and resets on deployment; it is not a shared global rate limiter. Disable fallback globally with `LLM_FALLBACK_ENABLED=false` or for a diagnostic request with `allow_fallback=false`.
 
@@ -209,7 +209,7 @@ The default provider follows the API configuration. Local routes run even withou
 
 Cost is an estimate based on configured per-model input/output token rates and excludes cache discounts. Set e.g. `OPENAI_INPUT_PRICE_PER_MILLION` and `OPENAI_OUTPUT_PRICE_PER_MILLION`. Unknown cost remains `null`. Validation used GPT-4.1 mini’s listed $0.40 input / $1.60 output per million tokens: [model pricing](https://developers.openai.com/api/docs/models/gpt-4.1-mini). Models and pricing are configurable; verify current availability before deploying.
 
-**Measured hybrid run:** **35/40 passed (87.5%)**, **0 observed constraint violations**, **0 provider requests**, **$0 model cost**, averaging **6.925 MCP calls** and **261.125 ms per intent**. All 57 chat turns in this run were handled locally; this measures the hybrid application, not novel-language LLM accuracy. Five strict failures remain because requested catalogue inventory is absent: paneer biryani in Pune; chicken biryani in Delhi/Pune; and open dessert restaurants in Mumbai/Hyderabad. See [inventory diagnostics](reports/eval-inventory-audit.json). No items or expected results were changed to increase the score.
+**Measured hybrid run:** **35/40 passed (87.5%)**, **0 observed constraint violations**, **0 provider requests**, **$0 model cost**, averaging **3.7 MCP calls** and **258.575 ms per intent**. All 57 chat turns in this run were handled locally; this measures the hybrid application, not novel-language LLM accuracy. Five strict failures remain because requested catalogue inventory is absent: paneer biryani in Pune; chicken biryani in Delhi/Pune; and open dessert restaurants in Mumbai/Hyderabad. See [inventory diagnostics](reports/eval-inventory-audit.json). No items or expected results were changed to increase the score.
 
 The earlier live-provider baseline is preserved in [eval-llm-baseline.json](reports/eval-llm-baseline.json): 5/40 passed, 32 provider-error cases, $0.0254324 estimated cost. That baseline predates the hybrid implementation. The current typed provider planner also passed **4/4 independent live GPT scenarios** from the production container: delegated choice, Jain/gluten/mild restrictions, Hinglish, and a combined budget for two. Every scenario used one actual model request, previewed the cart, waited for explicit yes, placed the simulated order and cancelled it. Approval turns used zero model calls. Estimated live-suite cost: **$0.001278**. See [live provider verification](reports/provider-openai-container.json). These four holdouts are separate from the 40 supplied-intent results.
 
@@ -228,10 +228,10 @@ The earlier live-provider baseline is preserved in [eval-llm-baseline.json](repo
   "provider_error_cases": 0,
   "cases_with_tool_calls": 34,
   "constraint_violations": 0,
-  "average_tool_calls": 6.925,
-  "average_latency_ms": 261.125,
+  "average_tool_calls": 3.7,
+  "average_latency_ms": 258.575,
   "cost_basis": "Local turns cost $0; LLM usage estimated from configured token rates; failed requests may have unknown cost",
-  "cost_usd": 0.0
+  "cost_usd": 0
 }
 ```
 <!-- EVAL_RESULTS_END -->

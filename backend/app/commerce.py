@@ -184,6 +184,7 @@ def search_profile(
                     eta_minutes=min(eta(d, r, profile) for d in matching),
                     min_price=min(d.price_paise for d in matching) / 100,
                     matching_dishes=len(matching),
+                    max_dish_rating=max(d.rating for d in matching),
                 )
             )
     found.sort(key=lambda r: (-r.rating, r.eta_minutes, r.id))

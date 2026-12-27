@@ -131,6 +131,7 @@ class RestaurantOut(BaseModel):
     eta_minutes: int
     min_price: float
     matching_dishes: int
+    max_dish_rating: float = 5.0
 
 
 class SearchOut(BaseModel):

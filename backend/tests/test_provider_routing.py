@@ -154,7 +154,7 @@ async def test_failed_attempt_cost_stays_unknown_and_backup_uses_own_price(confi
     assert metrics["cost_usd"] is None
 
 
-@pytest.mark.parametrize("status", [401, 404])
+@pytest.mark.parametrize("status", [401, 404, 500])
 async def test_unavailable_backup_does_not_hide_third_working_provider(configured, status):
     class Unauthorized(Exception):
         status_code = status
@@ -184,3 +184,32 @@ def test_retry_after_http_date_is_respected():
         }
     )
     assert 178 <= failure_details(error)["retry_after"] <= 180
+
+
+def test_nested_routing_error_keeps_its_sanitized_classification():
+    detail = {"code": "PROVIDER_UNAVAILABLE", "http_status": 401, "message": "Provider unavailable"}
+    error = ExceptionGroup("MCP client cleanup", [RoutingError(detail)])
+    assert failure_details(error) == detail
+
+
+async def test_network_failure_can_use_a_working_backup(configured):
+    class APIConnectionError(Exception):
+        pass
+
+    calls = []
+    router = PlannerRouter(
+        "openai",
+        factory({"openai": APIConnectionError("private transport detail"), "gemini": response()}, calls),
+    )
+    _ = [e async for e in router.stream([])]
+    assert calls == ["openai", "gemini"] and router.active_provider == "gemini"
+    assert router.attempts[0]["error_type"] == "APIConnectionError"
+    assert "private transport" not in str(router.metrics())
+
+
+def test_pasted_provider_keys_do_not_retain_leading_or_trailing_whitespace():
+    from app.config import Settings
+    configured = Settings(_env_file=None, openai_api_key="  test-openai\n", gemini_api_key="test-gemini\r\n", groq_api_key=" test-groq ")
+    assert configured.openai_api_key == "test-openai"
+    assert configured.gemini_api_key == "test-gemini"
+    assert configured.groq_api_key == "test-groq"

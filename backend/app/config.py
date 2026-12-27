@@ -69,6 +69,11 @@ class Settings(BaseSettings):
     openai_input_price_per_million: float | None = None
     openai_output_price_per_million: float | None = None
 
+    @field_validator("openai_api_key", "groq_api_key", "gemini_api_key", mode="before")
+    @classmethod
+    def trim_api_key(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
     @field_validator("database_url", mode="before")
     @classmethod
     def postgres_driver(cls, value):

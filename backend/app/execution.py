@@ -248,6 +248,18 @@ class Execution:
             restaurants = [r for r in restaurants if r["id"] == restaurant_id]
         choices = []
         for restaurant in restaurants:
+            if plan.meal != "dessert" and not plan.query and restaurant["cuisine"] == "Desserts":
+                continue
+            # Search metadata supplies an optimistic score bound. Temporary
+            # exclusions can only reduce it, so skipping cannot hide a better dish.
+            upper_score = (
+                remainder + restaurant["min_price"] * quantity <= self.profile["budget"],
+                restaurant.get("max_dish_rating", 5.0),
+                restaurant["rating"],
+                -restaurant["eta_minutes"],
+            )
+            if choices and upper_score <= max(choice[:4] for choice in choices):
+                continue
             menu = await self.call(
                 "get_menu",
                 restaurant_id=restaurant["id"],

@@ -30,6 +30,9 @@ def failure_details(exc: BaseException) -> dict:
             leaves.append(error)
 
     visit(exc)
+    routed = next((e for e in leaves if isinstance(e, RoutingError)), None)
+    if routed is not None:
+        return routed.detail
     limited = next((e for e in leaves if getattr(e, "status_code", None) == 429), None)
     if limited:
         response = getattr(limited, "response", None)
@@ -49,12 +52,26 @@ def failure_details(exc: BaseException) -> dict:
                 retry_after = 60
         return {
             "code": "PROVIDER_RATE_LIMITED",
+            "http_status": 429,
             "retry_after": retry_after,
             "message": "This assistant provider has reached its request limit. Please try later or choose another provider.",
         }
-    if any(getattr(e, "status_code", None) in (400, 401, 403, 404) for e in leaves):
+    unavailable = next(
+        (
+            e
+            for e in leaves
+            if getattr(e, "status_code", None) in (400, 401, 403, 404)
+            or isinstance(getattr(e, "status_code", None), int)
+            and 500 <= e.status_code <= 599
+        ),
+        None,
+    )
+    if unavailable is not None or any(
+        type(e).__name__ in ("APIConnectionError", "APITimeoutError") for e in leaves
+    ):
         return {
             "code": "PROVIDER_UNAVAILABLE",
+            "http_status": getattr(unavailable, "status_code", None),
             "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus.",
         }
     return {
@@ -146,6 +163,9 @@ class PlannerRouter:
                     )
             except Exception as exc:
                 detail = failure_details(exc)
+                attempt["error_type"] = type(exc).__name__
+                if detail.get("http_status") is not None:
+                    attempt["http_status"] = detail["http_status"]
                 if detail["code"] not in ("PROVIDER_RATE_LIMITED", "PROVIDER_UNAVAILABLE"):
                     attempt["status"] = "failed"
                     raise
