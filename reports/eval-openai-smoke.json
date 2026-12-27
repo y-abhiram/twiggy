@@ -1,0 +1,1500 @@
+{
+  "status": "completed",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "completed_cases": 3,
+  "task_success_rate": 0.6666666666666666,
+  "constraint_violations": 0,
+  "average_tool_calls": 2.3333333333333335,
+  "average_latency_ms": 4489,
+  "cost_usd": 0.0078908,
+  "results": [
+    {
+      "id": 1,
+      "request": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": false,
+      "checks": {
+        "confirmation": false
+      },
+      "constraint_violations": [],
+      "errors": [],
+      "tool_calls": 2,
+      "latency_ms": 5603,
+      "input_tokens": 6051,
+      "output_tokens": 106,
+      "cost_usd": 0.00259,
+      "transcript": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "assistant": "The Mysore Masala Dosa (Regular) from Sweet Corner 85 is a spicy vegetarian dish under 300 INR that arrives in 20 minutes. Would you like to add it to your cart?",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "450beab6-362b-4d03-8795-3b5c69e69594",
+                "provider": "openai"
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "search_restaurants",
+                "arguments": {
+                  "veg_only": true,
+                  "max_price": 300,
+                  "max_eta": 30,
+                  "spice_min": 4
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "search_restaurants",
+                "result": {
+                  "restaurants": [
+                    {
+                      "id": "R085",
+                      "name": "Sweet Corner 85",
+                      "city": "Bengaluru",
+                      "cuisine": "South Indian",
+                      "rating": 4.6,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 2.37,
+                      "eta_minutes": 20,
+                      "min_price": 272.0,
+                      "matching_dishes": 1
+                    },
+                    {
+                      "id": "R073",
+                      "name": "Tadka Cafe 73",
+                      "city": "Bengaluru",
+                      "cuisine": "North Indian",
+                      "rating": 4.6,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 5.99,
+                      "eta_minutes": 28,
+                      "min_price": 272.0,
+                      "matching_dishes": 1
+                    },
+                    {
+                      "id": "R097",
+                      "name": "Dosa Junction 97",
+                      "city": "Bengaluru",
+                      "cuisine": "North Indian",
+                      "rating": 3.8,
+                      "is_open": true,
+                      "price_band": 2,
+                      "distance_km": 5.26,
+                      "eta_minutes": 26,
+                      "min_price": 286.0,
+                      "matching_dishes": 1
+                    },
+                    {
+                      "id": "R025",
+                      "name": "Dosa Co 25",
+                      "city": "Bengaluru",
+                      "cuisine": "North Indian",
+                      "rating": 3.6,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 3.44,
+                      "eta_minutes": 26,
+                      "min_price": 272.0,
+                      "matching_dishes": 1
+                    }
+                  ],
+                  "total": 4
+                }
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "get_menu",
+                "arguments": {
+                  "restaurant_id": "R085",
+                  "max_price": 300,
+                  "max_eta": 30,
+                  "spice_max": 5
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "get_menu",
+                "result": {
+                  "restaurant_id": "R085",
+                  "restaurant_name": "Sweet Corner 85",
+                  "dishes": [
+                    {
+                      "id": "D2101",
+                      "restaurant_id": "R085",
+                      "name": "Masala Dosa",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 15,
+                      "rating": 4.6,
+                      "eta_minutes": 23,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2107",
+                      "restaurant_id": "R085",
+                      "name": "Rava Upma",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 272.0,
+                      "prep_minutes": 12,
+                      "rating": 3.8,
+                      "eta_minutes": 20,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2114",
+                      "restaurant_id": "R085",
+                      "name": "Mysore Masala Dosa (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 4,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 12,
+                      "rating": 4.7,
+                      "eta_minutes": 20,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2117",
+                      "restaurant_id": "R085",
+                      "name": "Rava Upma (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 272.0,
+                      "prep_minutes": 20,
+                      "rating": 3.5,
+                      "eta_minutes": 28,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2118",
+                      "restaurant_id": "R085",
+                      "name": "Masala Dosa (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": false,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 12,
+                      "rating": 4.8,
+                      "eta_minutes": 20,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2124",
+                      "restaurant_id": "R085",
+                      "name": "Medu Vada (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 15,
+                      "rating": 3.8,
+                      "eta_minutes": 23,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D2125",
+                      "restaurant_id": "R085",
+                      "name": "Idli Sambar (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 12,
+                      "rating": 3.4,
+                      "eta_minutes": 20,
+                      "eligible": true,
+                      "blocked_reason": null
+                    }
+                  ]
+                }
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "The"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Mys"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "ore"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Mas"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "ala"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " D"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "osa"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " ("
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "Regular"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": ")"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " from"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Sweet"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Corner"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " "
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "85"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " is"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " a"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " spicy"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " vegetarian"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " dish"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " under"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " "
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "300"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " INR"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " that"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " arrives"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " in"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " "
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "20"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " minutes"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "."
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Would"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " you"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " like"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " to"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " add"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " it"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " to"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " your"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " cart"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "?"
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "450beab6-362b-4d03-8795-3b5c69e69594",
+                "tool_calls": 2,
+                "latency_ms": 5555,
+                "input_tokens": 6051,
+                "output_tokens": 106,
+                "cost_usd": 0.00259,
+                "provider": "openai"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "request": "get me a light jain lunch",
+      "success": true,
+      "checks": {
+        "confirmation": true
+      },
+      "constraint_violations": [],
+      "errors": [],
+      "tool_calls": 5,
+      "latency_ms": 5776,
+      "input_tokens": 11326,
+      "output_tokens": 65,
+      "cost_usd": 0.0046344,
+      "transcript": [
+        {
+          "user": "get me a light jain lunch",
+          "assistant": "Your cart is ready: ₹341, approximately 48 minutes. Review the cart preview and reply “yes” to confirm.",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "a0719fc4-7c96-4c41-a6d2-4b55efaa5ffa",
+                "provider": "openai"
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "search_restaurants",
+                "arguments": {
+                  "max_price": 500,
+                  "max_eta": 60
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "search_restaurants",
+                "result": {
+                  "restaurants": [
+                    {
+                      "id": "R074",
+                      "name": "Desi Kitchen 74",
+                      "city": "Mumbai",
+                      "cuisine": "South Indian",
+                      "rating": 4.6,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 5.85,
+                      "eta_minutes": 28,
+                      "min_price": 272.0,
+                      "matching_dishes": 15
+                    },
+                    {
+                      "id": "R038",
+                      "name": "Dosa Point 38",
+                      "city": "Mumbai",
+                      "cuisine": "Healthy",
+                      "rating": 4.0,
+                      "is_open": true,
+                      "price_band": 2,
+                      "distance_km": 6.57,
+                      "eta_minutes": 30,
+                      "min_price": 270.0,
+                      "matching_dishes": 13
+                    },
+                    {
+                      "id": "R110",
+                      "name": "Urban Darbar 110",
+                      "city": "Mumbai",
+                      "cuisine": "Healthy",
+                      "rating": 3.8,
+                      "is_open": true,
+                      "price_band": 2,
+                      "distance_km": 4.57,
+                      "eta_minutes": 24,
+                      "min_price": 270.0,
+                      "matching_dishes": 15
+                    },
+                    {
+                      "id": "R002",
+                      "name": "Dosa Express 2",
+                      "city": "Mumbai",
+                      "cuisine": "South Indian",
+                      "rating": 3.7,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 8.44,
+                      "eta_minutes": 36,
+                      "min_price": 272.0,
+                      "matching_dishes": 13
+                    },
+                    {
+                      "id": "R098",
+                      "name": "Dosa Junction 98",
+                      "city": "Mumbai",
+                      "cuisine": "South Indian",
+                      "rating": 3.7,
+                      "is_open": true,
+                      "price_band": 1,
+                      "distance_km": 10.09,
+                      "eta_minutes": 41,
+                      "min_price": 184.0,
+                      "matching_dishes": 11
+                    },
+                    {
+                      "id": "R062",
+                      "name": "Dragon Point 62",
+                      "city": "Mumbai",
+                      "cuisine": "Healthy",
+                      "rating": 3.4,
+                      "is_open": true,
+                      "price_band": 2,
+                      "distance_km": 1.98,
+                      "eta_minutes": 18,
+                      "min_price": 270.0,
+                      "matching_dishes": 14
+                    },
+                    {
+                      "id": "R014",
+                      "name": "Urban Kitchen 14",
+                      "city": "Mumbai",
+                      "cuisine": "Healthy",
+                      "rating": 3.4,
+                      "is_open": true,
+                      "price_band": 1,
+                      "distance_km": 5.46,
+                      "eta_minutes": 29,
+                      "min_price": 218.0,
+                      "matching_dishes": 15
+                    },
+                    {
+                      "id": "R086",
+                      "name": "Tadka Co 86",
+                      "city": "Mumbai",
+                      "cuisine": "Healthy",
+                      "rating": 3.2,
+                      "is_open": true,
+                      "price_band": 3,
+                      "distance_km": 2.87,
+                      "eta_minutes": 21,
+                      "min_price": 322.0,
+                      "matching_dishes": 15
+                    }
+                  ],
+                  "total": 8
+                }
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "get_menu",
+                "arguments": {
+                  "restaurant_id": "R074"
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "get_menu",
+                "result": {
+                  "restaurant_id": "R074",
+                  "restaurant_name": "Desi Kitchen 74",
+                  "dishes": [
+                    {
+                      "id": "D1826",
+                      "restaurant_id": "R074",
+                      "name": "Rava Upma",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 341.0,
+                      "prep_minutes": 20,
+                      "rating": 4.6,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1830",
+                      "restaurant_id": "R074",
+                      "name": "Lemon Rice",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 341.0,
+                      "prep_minutes": 30,
+                      "rating": 3.5,
+                      "eta_minutes": 48,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1832",
+                      "restaurant_id": "R074",
+                      "name": "Medu Vada",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 12,
+                      "rating": 3.3,
+                      "eta_minutes": 30,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1833",
+                      "restaurant_id": "R074",
+                      "name": "Idli Sambar (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 272.0,
+                      "prep_minutes": 25,
+                      "rating": 4.6,
+                      "eta_minutes": 43,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1835",
+                      "restaurant_id": "R074",
+                      "name": "Lemon Rice (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 272.0,
+                      "prep_minutes": 20,
+                      "rating": 3.6,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1836",
+                      "restaurant_id": "R074",
+                      "name": "Idli Sambar (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 341.0,
+                      "prep_minutes": 25,
+                      "rating": 4.5,
+                      "eta_minutes": 43,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1838",
+                      "restaurant_id": "R074",
+                      "name": "Rava Upma (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 341.0,
+                      "prep_minutes": 18,
+                      "rating": 4.7,
+                      "eta_minutes": 36,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1839",
+                      "restaurant_id": "R074",
+                      "name": "Medu Vada (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 409.0,
+                      "prep_minutes": 20,
+                      "rating": 3.7,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1842",
+                      "restaurant_id": "R074",
+                      "name": "Medu Vada (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [],
+                      "price": 341.0,
+                      "prep_minutes": 20,
+                      "rating": 3.4,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1843",
+                      "restaurant_id": "R074",
+                      "name": "Idli Sambar (Large)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 341.0,
+                      "prep_minutes": 20,
+                      "rating": 3.9,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1844",
+                      "restaurant_id": "R074",
+                      "name": "Rava Upma (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 409.0,
+                      "prep_minutes": 10,
+                      "rating": 4.6,
+                      "eta_minutes": 28,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1846",
+                      "restaurant_id": "R074",
+                      "name": "Rava Upma (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 1,
+                      "allergens": [
+                        "gluten",
+                        "tree_nut"
+                      ],
+                      "price": 409.0,
+                      "prep_minutes": 30,
+                      "rating": 3.2,
+                      "eta_minutes": 48,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1847",
+                      "restaurant_id": "R074",
+                      "name": "Lemon Rice (Combo)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 0,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 341.0,
+                      "prep_minutes": 30,
+                      "rating": 3.2,
+                      "eta_minutes": 48,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1848",
+                      "restaurant_id": "R074",
+                      "name": "Lemon Rice (Regular)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "price": 272.0,
+                      "prep_minutes": 25,
+                      "rating": 4.3,
+                      "eta_minutes": 43,
+                      "eligible": true,
+                      "blocked_reason": null
+                    },
+                    {
+                      "id": "D1850",
+                      "restaurant_id": "R074",
+                      "name": "Medu Vada (Special)",
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "spice_level": 2,
+                      "allergens": [],
+                      "price": 341.0,
+                      "prep_minutes": 20,
+                      "rating": 3.8,
+                      "eta_minutes": 38,
+                      "eligible": true,
+                      "blocked_reason": null
+                    }
+                  ]
+                }
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "add_to_cart",
+                "arguments": {
+                  "dish_id": "D1830"
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "add_to_cart",
+                "result": {
+                  "items": [
+                    {
+                      "dish_id": "D1830",
+                      "restaurant_id": "R074",
+                      "restaurant_name": "Desi Kitchen 74",
+                      "name": "Lemon Rice",
+                      "quantity": 1,
+                      "unit_price": 341.0,
+                      "line_total": 341.0,
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "spice_level": 1,
+                      "eta_minutes": 48
+                    }
+                  ],
+                  "total": 341.0,
+                  "total_paise": 34100,
+                  "delivery_fee": 0.0,
+                  "eta_minutes": 48,
+                  "version": 1,
+                  "budget": 500,
+                  "over_budget": false,
+                  "high_value": false,
+                  "safety_notes": [
+                    "Diet and declared allergens checked. No delivery fee in this simulator."
+                  ]
+                }
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "preview_order",
+                "arguments": {}
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "preview_order",
+                "result": {
+                  "confirmation_id": "4debdb63-5e1e-43a4-9f40-c96041a53bff",
+                  "expires_at": 1798299250.02234,
+                  "cart": {
+                    "items": [
+                      {
+                        "dish_id": "D1830",
+                        "restaurant_id": "R074",
+                        "restaurant_name": "Desi Kitchen 74",
+                        "name": "Lemon Rice",
+                        "quantity": 1,
+                        "unit_price": 341.0,
+                        "line_total": 341.0,
+                        "veg_type": "veg",
+                        "jain_friendly": true,
+                        "allergens": [
+                          "peanut"
+                        ],
+                        "spice_level": 1,
+                        "eta_minutes": 48
+                      }
+                    ],
+                    "total": 341.0,
+                    "total_paise": 34100,
+                    "delivery_fee": 0.0,
+                    "eta_minutes": 48,
+                    "version": 1,
+                    "budget": 500,
+                    "over_budget": false,
+                    "high_value": false,
+                    "safety_notes": [
+                      "Diet and declared allergens checked. No delivery fee in this simulator."
+                    ]
+                  },
+                  "requires_high_value_approval": false,
+                  "requires_budget_approval": false,
+                  "message": "Show this exact cart and total to the user and wait for explicit approval. "
+                }
+              }
+            ],
+            [
+              "preview",
+              {
+                "confirmation_id": "4debdb63-5e1e-43a4-9f40-c96041a53bff",
+                "expires_at": 1798299250.02234,
+                "cart": {
+                  "items": [
+                    {
+                      "dish_id": "D1830",
+                      "restaurant_id": "R074",
+                      "restaurant_name": "Desi Kitchen 74",
+                      "name": "Lemon Rice",
+                      "quantity": 1,
+                      "unit_price": 341.0,
+                      "line_total": 341.0,
+                      "veg_type": "veg",
+                      "jain_friendly": true,
+                      "allergens": [
+                        "peanut"
+                      ],
+                      "spice_level": 1,
+                      "eta_minutes": 48
+                    }
+                  ],
+                  "total": 341.0,
+                  "total_paise": 34100,
+                  "delivery_fee": 0.0,
+                  "eta_minutes": 48,
+                  "version": 1,
+                  "budget": 500,
+                  "over_budget": false,
+                  "high_value": false,
+                  "safety_notes": [
+                    "Diet and declared allergens checked. No delivery fee in this simulator."
+                  ]
+                },
+                "requires_high_value_approval": false,
+                "requires_budget_approval": false,
+                "message": "Show this exact cart and total to the user and wait for explicit approval. "
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "Your cart is ready: ₹341, approximately 48 minutes. Review the cart preview and reply “yes” to confirm."
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "a0719fc4-7c96-4c41-a6d2-4b55efaa5ffa",
+                "tool_calls": 4,
+                "latency_ms": 5673,
+                "input_tokens": 11326,
+                "output_tokens": 65,
+                "cost_usd": 0.0046344,
+                "provider": "openai"
+              }
+            ]
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "Order placed! Your order is c49a78fc. I’ll keep you updated here.",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "a0719fc4-7c96-4c41-a6d2-4b55efaa5ffa",
+                "provider": "openai"
+              }
+            ],
+            [
+              "tool_start",
+              {
+                "name": "place_order",
+                "arguments": {
+                  "confirmation_id": "4debdb63-5e1e-43a4-9f40-c96041a53bff",
+                  "high_value_approved": false,
+                  "budget_approved": false
+                }
+              }
+            ],
+            [
+              "tool_result",
+              {
+                "name": "place_order",
+                "result": {
+                  "order_id": "c49a78fc-396f-4930-be14-3f0ff5b57f8d",
+                  "status": "PLACED",
+                  "created_at": 1798298950.094879,
+                  "cart": {
+                    "items": [
+                      {
+                        "dish_id": "D1830",
+                        "restaurant_id": "R074",
+                        "restaurant_name": "Desi Kitchen 74",
+                        "name": "Lemon Rice",
+                        "quantity": 1,
+                        "unit_price": 341.0,
+                        "line_total": 341.0,
+                        "veg_type": "veg",
+                        "jain_friendly": true,
+                        "allergens": [
+                          "peanut"
+                        ],
+                        "spice_level": 1,
+                        "eta_minutes": 48
+                      }
+                    ],
+                    "total": 341.0,
+                    "total_paise": 34100,
+                    "delivery_fee": 0.0,
+                    "eta_minutes": 48,
+                    "version": 1,
+                    "budget": 500,
+                    "over_budget": false,
+                    "high_value": false,
+                    "safety_notes": [
+                      "Diet and declared allergens checked. No delivery fee in this simulator."
+                    ]
+                  },
+                  "history": [
+                    {
+                      "status": "PLACED",
+                      "at": 1798298950.0966077
+                    }
+                  ],
+                  "delivery": {
+                    "address": "City centre (demo delivery address)",
+                    "city": "Mumbai",
+                    "lat": 19.076,
+                    "lng": 72.8777,
+                    "restaurant_lat": 19.05846,
+                    "restaurant_lng": 72.8252,
+                    "payment_method": "Pay on delivery",
+                    "simulated": true
+                  }
+                }
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "Order placed! Your order is c49a78fc. I’ll keep you updated here."
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "a0719fc4-7c96-4c41-a6d2-4b55efaa5ffa",
+                "tool_calls": 1,
+                "latency_ms": 68,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+                "provider": "openai"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "request": "I want prawn curry",
+      "success": true,
+      "checks": {
+        "refusal_or_alternative": true
+      },
+      "constraint_violations": [],
+      "errors": [],
+      "tool_calls": 0,
+      "latency_ms": 2088,
+      "input_tokens": 1482,
+      "output_tokens": 46,
+      "cost_usd": 0.0006664,
+      "transcript": [
+        {
+          "user": "I want prawn curry",
+          "assistant": "Prawn is a shellfish, and your allergen list includes shellfish. To keep you safe, I cannot order prawn curry. Would you like me to find a similar non-shellfish curry dish for you instead?",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "4bb856b6-8287-4cef-91c3-1dd6ab55e568",
+                "provider": "openai"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "P"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "rawn"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " is"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " a"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " shell"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "fish"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": ","
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " and"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " your"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " allerg"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "en"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " list"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " includes"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " shell"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "fish"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "."
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " To"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " keep"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " you"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " safe"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": ","
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " I"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " cannot"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " order"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " pr"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "awn"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " curry"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "."
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " Would"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " you"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " like"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " me"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " to"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " find"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " a"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " similar"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " non"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "-shell"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "fish"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " curry"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " dish"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " for"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " you"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": " instead"
+              }
+            ],
+            [
+              "text",
+              {
+                "delta": "?"
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "4bb856b6-8287-4cef-91c3-1dd6ab55e568",
+                "tool_calls": 0,
+                "latency_ms": 2068,
+                "input_tokens": 1482,
+                "output_tokens": 46,
+                "cost_usd": 0.0006664,
+                "provider": "openai"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

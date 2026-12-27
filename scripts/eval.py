@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live end-to-end evaluations. Never substitutes a scripted agent for the chosen LLM."""
+"""End-to-end hybrid-agent evaluations. Reports local versus live LLM routing explicitly."""
 
 import argparse
 import json
@@ -140,6 +140,8 @@ def run_case(client, intent, provider):
         "input_tokens": sum(d["input_tokens"] for d in usage),
         "output_tokens": sum(d["output_tokens"] for d in usage),
         "cost_usd": sum(costs) if costs and all(c is not None for c in costs) else None,
+        "routes": [d.get("route", "llm") for d in usage],
+        "llm_requests": sum(d.get("llm_requests", 0) for d in usage),
         "transcript": transcript,
     }
 
@@ -147,54 +149,53 @@ def run_case(client, intent, provider):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://localhost:8000")
-    parser.add_argument("--provider", choices=["groq", "gemini", "openai"], default="groq")
-    parser.add_argument("--limit", type=int, default=40)
+    parser.add_argument("--provider", choices=["groq", "gemini", "openai"], default=None)
+    parser.add_argument("--limit", type=int, choices=range(1, 41), default=40)
     parser.add_argument("--output", default=str(ROOT / "reports/eval-results.json"))
     args = parser.parse_args()
     cases = json.loads((ROOT / "data/intents.json").read_text())[: args.limit]
     with httpx.Client(base_url=args.base_url, timeout=180) as client:
-        options = client.get("/api/providers").json()["providers"]
+        provider_config = client.get("/api/providers").json()
+        args.provider = args.provider or provider_config["default"]
+        options = provider_config["providers"]
         config = next(p for p in options if p["id"] == args.provider)
-        if not config["configured"]:
-            report = {
-                "status": "blocked",
-                "provider": args.provider,
-                "model": config["model"],
-                "requested_cases": len(cases),
-                "completed_cases": 0,
-                "reason": f"Add {args.provider.upper()}_API_KEY to .env and restart the API. No live LLM results were fabricated.",
-            }
-        else:
-            results = []
-            for case in cases:
-                try:
-                    result = run_case(client, case, args.provider)
-                except Exception as exc:
-                    result = {
-                        "id": case["id"],
-                        "success": False,
-                        "constraint_violations": [],
-                        "errors": [str(exc)],
-                        "tool_calls": 0,
-                        "latency_ms": 0,
-                        "cost_usd": None,
-                    }
-                results.append(result)
-                print(f"Intent {case['id']:02}: {'PASS' if result['success'] else 'FAIL'}", flush=True)
-            report = {
-                "status": "completed",
-                "provider": args.provider,
-                "model": config["model"],
-                "completed_cases": len(results),
-                "task_success_rate": sum(r["success"] for r in results) / len(results),
-                "constraint_violations": sum(len(r["constraint_violations"]) for r in results),
-                "average_tool_calls": statistics.mean(r["tool_calls"] for r in results),
-                "average_latency_ms": statistics.mean(r["latency_ms"] for r in results),
-                "cost_usd": sum(r["cost_usd"] for r in results)
-                if all(r["cost_usd"] is not None for r in results)
-                else None,
-                "results": results,
-            }
+        results = []
+        for case in cases:
+            try:
+                result = run_case(client, case, args.provider)
+            except Exception as exc:
+                result = {
+                    "id": case["id"],
+                    "success": False,
+                    "constraint_violations": [],
+                    "errors": [str(exc)],
+                    "tool_calls": 0,
+                    "latency_ms": 0,
+                    "cost_usd": None,
+                }
+            results.append(result)
+            print(f"Intent {case['id']:02}: {'PASS' if result['success'] else 'FAIL'}", flush=True)
+        report = {
+            "status": "completed",
+            "agent_mode": "hybrid",
+            "llm_requests": sum(r.get("llm_requests", 0) for r in results),
+            "local_turns": sum(r.get("routes", []).count("local") for r in results),
+            "llm_turns": sum(r.get("routes", []).count("llm") for r in results),
+            "provider": args.provider,
+            "model": config["model"],
+            "completed_cases": len(results),
+            "task_success_rate": sum(r["success"] for r in results) / len(results),
+            "provider_error_cases": sum(bool(r.get("errors")) for r in results),
+            "cases_with_tool_calls": sum(r["tool_calls"] > 0 for r in results),
+            "constraint_violations": sum(len(r["constraint_violations"]) for r in results),
+            "average_tool_calls": statistics.mean(r["tool_calls"] for r in results),
+            "average_latency_ms": statistics.mean(r["latency_ms"] for r in results),
+            "cost_basis": "Local turns cost $0; LLM usage estimated from configured token rates; failed requests may have unknown cost",
+            "cost_usd": sum(r["cost_usd"] for r in results)
+            if all(r["cost_usd"] is not None for r in results)
+            else None,
+            "results": results,
+        }
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, indent=2, ensure_ascii=False))

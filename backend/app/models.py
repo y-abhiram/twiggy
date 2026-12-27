@@ -79,6 +79,7 @@ class Order(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     confirmation_id: Mapped[str] = mapped_column(ForeignKey("confirmations.id"), unique=True)
     snapshot: Mapped[dict] = mapped_column(JSON)
+    delivery: Mapped[dict] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(default="PLACED")
     created_at: Mapped[float] = mapped_column(default=time.time)
     next_transition_at: Mapped[float]
@@ -98,6 +99,16 @@ class Conversation(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     messages: Mapped[list] = mapped_column(JSON, default=list)
     pending_confirmation: Mapped[str | None]
+    constraints: Mapped[dict] = mapped_column(JSON, default=dict)
     approval_stage: Mapped[int] = mapped_column(default=0)
     busy_until: Mapped[float] = mapped_column(default=0)
+    created_at: Mapped[float] = mapped_column(default=time.time)
+
+
+class Favourite(Base):
+    __tablename__ = "favourites"
+    __table_args__ = (UniqueConstraint("user_id", "restaurant_id"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
     created_at: Mapped[float] = mapped_column(default=time.time)

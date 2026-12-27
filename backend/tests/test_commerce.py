@@ -257,3 +257,14 @@ def test_expired_jwt(client, auth):
         algorithm="HS256",
     )
     assert client.get("/api/cart", headers={"Authorization": "Bearer " + token}).status_code == 401
+
+
+def test_consumed_confirmation_cannot_be_reused_after_expiry(client, auth, safe_dish):
+    headers, preview = make_preview(client, auth, safe_dish)
+    args = {"confirmation_id": preview["confirmation_id"]}
+    assert client.post("/api/orders", headers=headers, json=args).status_code == 200
+    with SessionLocal.begin() as db:
+        db.get(Confirmation, preview["confirmation_id"]).expires_at = time.time() - 1
+    retry = client.post("/api/orders", headers=headers, json=args)
+    assert retry.status_code == 409 and retry.json()["code"] == "CONFIRMATION_EXPIRED"
+    assert len(client.get("/api/orders", headers=headers).json()["orders"]) == 1

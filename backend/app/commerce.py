@@ -1,6 +1,7 @@
 """Authoritative commerce rules. Both REST and MCP enter through this service."""
 
 import math
+import re
 import time
 from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
@@ -113,9 +114,21 @@ def dish_out(dish: Dish, restaurant: Restaurant, profile: dict):
     )
 
 
-def search(
+def search_words(text: str) -> list[str]:
+    words = re.findall(r"[^\W_]+", text.casefold())
+    return [
+        word[:-3] + "y"
+        if word.endswith("ies") and len(word) > 4
+        else word[:-1]
+        if word.endswith("s") and len(word) > 3 and not word.endswith(("ss", "us"))
+        else word
+        for word in words
+    ]
+
+
+def search_profile(
     db,
-    user_id,
+    profile,
     query=None,
     cuisine=None,
     veg_only=None,
@@ -126,17 +139,21 @@ def search(
     spice_max=None,
     limit=12,
 ):
-    profile = user_for(db, user_id).profile
     restaurants = db.scalars(
         select(Restaurant).where(
             Restaurant.city == profile["city"], Restaurant.is_open.is_(True), Restaurant.rating >= min_rating
         )
     ).all()
     found = []
+    by_restaurant = {restaurant.id: [] for restaurant in restaurants}
+    if by_restaurant:
+        for dish in db.scalars(select(Dish).where(Dish.restaurant_id.in_(by_restaurant))):
+            by_restaurant[dish.restaurant_id].append(dish)
+    terms = search_words(query) if query else []
     for r in restaurants:
         if cuisine and cuisine.lower() not in r.cuisine.lower():
             continue
-        dishes = db.scalars(select(Dish).where(Dish.restaurant_id == r.id)).all()
+        dishes = by_restaurant[r.id]
         matching = []
         for d in dishes:
             if blocked(d, profile) or (veg_only and d.veg_type != "veg"):
@@ -149,7 +166,8 @@ def search(
                 continue
             if spice_max is not None and d.spice_level > spice_max:
                 continue
-            if query and query.lower() not in " ".join((r.name, r.cuisine, d.name)).lower():
+            haystack = " ".join(search_words(" ".join((r.name, r.cuisine, d.name))))
+            if terms and not all(term in haystack for term in terms):
                 continue
             matching.append(d)
         if matching:
@@ -172,13 +190,40 @@ def search(
     return SearchOut(restaurants=found[:limit], total=len(found))
 
 
-def menu(db, user_id, restaurant_id, safe_only=True, max_price=None, max_eta=None, spice_max=None):
-    user = user_for(db, user_id)
+def search(
+    db,
+    user_id,
+    query=None,
+    cuisine=None,
+    veg_only=None,
+    max_price=None,
+    min_rating=0,
+    max_eta=None,
+    spice_min=None,
+    spice_max=None,
+    limit=12,
+):
+    return search_profile(
+        db,
+        user_for(db, user_id).profile,
+        query,
+        cuisine,
+        veg_only,
+        max_price,
+        min_rating,
+        max_eta,
+        spice_min,
+        spice_max,
+        limit,
+    )
+
+
+def menu_profile(db, profile, restaurant_id, safe_only=True, max_price=None, max_eta=None, spice_max=None):
     restaurant = db.get(Restaurant, restaurant_id)
-    if not restaurant or restaurant.city != user.profile["city"]:
+    if not restaurant or restaurant.city != profile["city"]:
         raise CommerceError("NOT_FOUND", "Restaurant not found in your city", 404)
     dishes = [
-        dish_out(d, restaurant, user.profile)
+        dish_out(d, restaurant, profile)
         for d in db.scalars(select(Dish).where(Dish.restaurant_id == restaurant_id).order_by(Dish.id)).all()
     ]
     return MenuOut(
@@ -192,6 +237,12 @@ def menu(db, user_id, restaurant_id, safe_only=True, max_price=None, max_eta=Non
             and (max_eta is None or d.eta_minutes <= max_eta)
             and (spice_max is None or d.spice_level <= spice_max)
         ],
+    )
+
+
+def menu(db, user_id, restaurant_id, safe_only=True, max_price=None, max_eta=None, spice_max=None):
+    return menu_profile(
+        db, user_for(db, user_id).profile, restaurant_id, safe_only, max_price, max_eta, spice_max
     )
 
 
@@ -318,6 +369,7 @@ def order_out(db, order):
         status=order.status,
         created_at=order.created_at,
         cart=order.snapshot,
+        delivery=order.delivery,
         history=[{"status": e.status, "at": e.created_at} for e in events],
     )
 
@@ -327,11 +379,11 @@ def place(db, user_id, confirmation_id, high_value_approved=False, budget_approv
     confirmation = db.get(Confirmation, confirmation_id)
     if not confirmation or confirmation.user_id != user_id:
         raise CommerceError("INVALID_CONFIRMATION", "A preview confirmation belonging to you is required")
-    # A consumed confirmation is an idempotent retry, even after the cart was cleared.
-    if confirmation.order_id:
-        return order_out(db, db.get(Order, confirmation.order_id))
     if confirmation.expires_at <= time.time():
         raise CommerceError("CONFIRMATION_EXPIRED", "Preview expired; request a new preview")
+    # Retries remain idempotent while their confirmation is valid, even after cart clearing.
+    if confirmation.order_id:
+        return order_out(db, db.get(Order, confirmation.order_id))
     if confirmation.cart_version != user.cart_version:
         raise CommerceError("STALE_CONFIRMATION", "Cart or profile changed; request a new preview")
     current = cart(db, user_id, validate=True)
@@ -341,7 +393,19 @@ def place(db, user_id, confirmation_id, high_value_approved=False, budget_approv
         raise CommerceError("HIGH_VALUE_APPROVAL_REQUIRED", "Ask again: total is above ₹2,000")
     if current.over_budget and not budget_approved:
         raise CommerceError("BUDGET_APPROVAL_REQUIRED", "Ask permission to exceed the default budget")
+    restaurant = db.get(Restaurant, current.items[0].restaurant_id)
+    delivery = {
+        "address": user.profile["address"],
+        "city": user.profile["city"],
+        "lat": user.profile["lat"],
+        "lng": user.profile["lng"],
+        "restaurant_lat": restaurant.lat,
+        "restaurant_lng": restaurant.lng,
+        "payment_method": "Pay on delivery",
+        "simulated": True,
+    }
     order = Order(
+        delivery=delivery,
         user_id=user_id,
         confirmation_id=confirmation.id,
         snapshot=current.model_dump(),

@@ -165,9 +165,14 @@ class OrderOut(BaseModel):
     created_at: float
     cart: CartOut
     history: list[dict]
+    delivery: dict = Field(default_factory=dict)
 
 
 class ChatInput(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     conversation_id: str | None = None
     provider: Literal["groq", "gemini", "openai"] | None = None
+
+
+class ReorderInput(BaseModel):
+    replace_cart: bool = False

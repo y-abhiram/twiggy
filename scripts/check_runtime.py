@@ -2,9 +2,10 @@
 
 import concurrent.futures
 import json
+import os
 import httpx
 
-BASE = "http://localhost:8000"
+BASE = os.environ.get("TWIGGY_API_URL", "http://localhost:8000")
 
 
 def main():

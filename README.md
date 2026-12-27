@@ -1,66 +1,66 @@
-# Twiggy Genie
+# Twiggy
 
-Food ordering from a web chat or an authenticated MCP client. Built with **FastAPI, Next.js, PostgreSQL, SQLAlchemy, and the official Python MCP SDK**. The web UI offers **Groq, Gemini, and OpenAI/GPT** in a provider dropdown. Keys remain on the server.
+A customer food-ordering app with a FastAPI commerce backend, an authenticated MCP server, and **Genie**, an assistant that uses the same MCP tools. The app is built around finding a meal, choosing dishes, checking out, and following the order—not a developer dashboard.
+
+## Customer experience
+
+- Browse restaurants and menus before signing in. Search by dish, restaurant or cuisine; filter price, rating and delivery time; sort by price, rating or speed.
+- Explore cuisines and highly rated dishes with real food photography. Dataset restaurant/dish IDs, names, prices and classifications remain intact.
+- Set a delivery address, use browser location for more accurate distance estimates, save a diet/default budget, and exclude allergens.
+- Add dishes, adjust quantities, and explicitly approve replacing a cart when switching restaurants.
+- Save restaurants to a private favourites list. Create an account from a guest session without losing the cart, favourites or order history.
+- Review the exact cart and total before confirming. Orders above ₹2,000 require a second approval. Default-budget overages are called out.
+- Follow a live, persisted order timeline, cancel before preparation, view previous orders, and reorder with current availability and safety checks.
+- Ask Genie for recommendations and multi-turn edits. Replies stream with readable tool-call traces, a live cart preview, preference memory and order updates in chat. Choose Groq, Gemini or OpenAI/GPT from the assistant dropdown.
+
+The supplied dataset contains **no images**. Local photos are licensed Pexels photographs used as representative serving imagery, not verified images from the dataset restaurants. Credits and license links are in `frontend/public/food/sources.json` and the app’s Photo credits dialog.
 
 ## Run locally — Conda base
 
-Requirements: Conda base with Python 3.11+, Node.js 22+, and Docker. The supplied dataset is already imported into `data/`; original `R001` / `D0001` IDs are preserved.
+Requirements: your existing Conda `base` with Python 3.11+, Node.js 22+, and Docker. No additional Conda environment is needed. Twiggy now has its own frontend dependencies, restored from the existing npm cache; it no longer relies on another project's `node_modules` folder.
 
 ```bash
 cd /home/jony/Documents/project
 conda activate base
-# ROS installations can inject incompatible Python packages into this environment.
 unset PYTHONPATH
+# Only on a fresh checkout:
 python -m pip install -e './backend[dev]'
 npm ci --prefix frontend
-# .env has already been created locally. On a new checkout:
 cp -n .env.example .env
-```
 
-Edit `.env` and add whichever provider keys you want:
-
-```dotenv
-GROQ_API_KEY=
-GEMINI_API_KEY=
-OPENAI_API_KEY=
-```
-
-Select the provider in the chat composer. Missing keys produce an explicit error; there is no fake LLM fallback. Model names are configurable with `GROQ_MODEL`, `GEMINI_MODEL`, and `OPENAI_MODEL`. Account model availability can vary.
-
-```bash
 ./scripts/dev.sh
 ```
 
-- Web: http://localhost:3000
-- API documentation: http://localhost:8000/docs
-- MCP: http://localhost:8000/mcp
-- PostgreSQL: localhost:55432 (avoids an existing database on 5432)
+- App: http://localhost:3000
+- FastAPI documentation: http://localhost:8000/docs
+- MCP endpoint: http://localhost:8000/mcp
+- PostgreSQL: localhost:55432
 
-The launcher activates your existing Conda `base`, starts the PostgreSQL container, applies migrations, seeds data, and launches API, simulator, and frontend. Ctrl+C stops the API, worker, and all npm/Next child processes; the database volume remains. A checkout lock prevents duplicate launchers, ports 3000/8000 are checked before startup, and a service failure shuts down the remaining services. If preferred, start each process separately:
+The launcher starts PostgreSQL, applies Alembic migrations, seeds the dataset, then starts the API, simulator and frontend. A checkout lock prevents duplicate launches. Ports are checked before startup; any service failure shuts down the others. Ctrl+C stops all application child processes and leaves the database volume intact.
 
-```bash
-# Terminal 1 — repository root
-# Use docker-compose instead if Docker's Compose plugin isn't installed.
-docker compose up -d db
-cd backend
-python -m alembic upgrade head
-python -m app.seed
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+Browse, place a manual test order, and use Genie for routine shopping without an LLM key. Guest sessions are separate from evaluation users and work even with `EVAL_ENABLED=false`.
 
-# Terminal 2 — backend/, with conda activate base
-python -m app.worker
+Set provider credentials in the root `.env` and restart the launcher:
 
-# Terminal 3 — frontend/
-npm run dev
+```dotenv
+LLM_PROVIDER=openai
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1-mini
 ```
 
-Click **Explore the demo** to browse without a model key, or sign up for a persistent account. Browsing, safe cart editing, previewing, explicit confirmation, and live simulated delivery work without a model key. Natural-language recommendations require a configured provider.
+Genie uses a **hybrid route**. Common dish/cuisine/budget requests, quantity edits, safer swaps, previews, confirmations, tracking and cancellation run locally through the actual authenticated MCP endpoint. They require **zero provider calls**. The parser uses catalogue names and general shopping grammar; it does not read evaluation intents or expected answers. Unknown language goes to the provider selected in the dropdown for **one typed interpretation call**, followed by the same bounded MCP executor. The provider cannot execute checkout. Explicit cart constraints are persisted across turns. Tool progress streams over SSE; the final customer reply is an application-rendered message.
 
-## Authentication and required test-token contract
+Quota/authentication failures on complex requests are reported clearly and temporarily back off that provider. They do not block browsing, routine chat or manual ordering, and do not silently spend another provider's credits.
 
-`POST /api/auth/signup` accepts `email`, `password` (10+ characters), `name`, and `profile`. `POST /api/auth/login` accepts `email` and `password`. Both return `{ "token": "..." }`. Passwords use Argon2; bearer tokens expire after 24 hours. All carts, orders, conversations, and confirmations are scoped to their authenticated user.
+Keys stay on the server. Model names are configurable and must support Chat Completions function calling. Provider failures have explicit error categories; a configured key is not claimed to be valid just because it exists. On 27 December 2026, OpenAI GPT-4.1 mini passed live complex-language order/approval/cancellation checks from the production container. The earlier quota exhaustion is retained in the historical baseline. The supplied Groq/Gemini credentials still fail provider checks; replace those keys before using those selections. The deployment blueprint defaults to OpenAI. No secret values are recorded in this repository.
 
-The required evaluation endpoint creates a **fresh user on every call**:
+## Required evaluator contract
+
+Every `POST /api/eval/token` call creates a **fresh user** with that exact profile and returns a bearer token:
 
 ```bash
 curl -s http://localhost:8000/api/eval/token \
@@ -68,124 +68,133 @@ curl -s http://localhost:8000/api/eval/token \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-Response:
-
 ```json
 {"token":"<bearer-token>"}
 ```
 
-Use `Authorization: Bearer <bearer-token>` for `/mcp` and all private REST routes. Diets: `veg`, `jain`, `eggetarian`, `nonveg`. Supported cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune. Profiles also support an address plus `lat` and `lng`; when absent, a documented city-centre demo location is used. Both coordinates must be supplied together. `EVAL_ENABLED=true` must remain enabled for the evaluator; set false when public evaluation/demo access is unnecessary.
+Use `Authorization: Bearer <bearer-token>` for `/mcp` and private commerce endpoints. Supported diets: `veg`, `jain`, `eggetarian`, `nonveg`. Supported cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune. Optional `address`, `lat` and `lng` are supported; profiles without coordinates use city-centre defaults for reproducible evaluation. Set `EVAL_ENABLED=true` for grading.
+
+The original `R001`–`R120` and `D0001`–`D3000` IDs are preserved. Authentication uses Argon2 password hashes and expiring JWTs; cart/order/conversation/favourite/confirmation ownership is derived from the authenticated user. Sign up with `POST /api/auth/signup`; sign in with `POST /api/auth/login`. API schemas are available in `/docs`.
 
 ## MCP tools
 
-The exact Streamable HTTP endpoint is `/mcp`, with per-request bearer authentication. Every tool has Pydantic-derived input and output schemas. Prices are INR; quantities are integers; ETA is minutes. User identity is never accepted as a tool argument.
+Remote transport is **Streamable HTTP** at exactly `/mcp`, authenticated per request with a user bearer token. All eight tools have Pydantic-derived typed input/output schemas.
 
-| Tool | Key inputs | Output |
+| Tool | Inputs | Behavior |
 |---|---|---|
 | `search_restaurants` | query, cuisine, veg_only, max_price, min_rating, max_eta, spice_min/max, limit | Open restaurants with safe matching dishes |
-| `get_menu` | restaurant_id, safe_only, max_price, max_eta, spice_max | Structured menu, eligibility and allergen labels |
-| `add_to_cart` | dish_id, quantity, operation, replace_dish_id | Updated cart |
-| `view_cart` | none | Items, total, ETA, version and approval flags |
-| `preview_order` | none | confirmation_id, expires_at, exact cart, approval requirements |
-| `place_order` | confirmation_id, high_value_approved, budget_approved | Order and status history |
-| `track_order` | order_id | Owned order and status history |
-| `cancel_order` | order_id | Cancellation before preparation starts |
+| `get_menu` | restaurant_id, safe_only, max_price, max_eta, spice_max | Structured menu with eligibility and allergens |
+| `add_to_cart` | dish_id, quantity, operation, replace_dish_id | Validated cart edit |
+| `view_cart` | none | Exact items, total, ETA and approval flags |
+| `preview_order` | none | User-bound confirmation ID, expiry and cart snapshot |
+| `place_order` | confirmation_id, high_value_approved, budget_approved | Validated, idempotent checkout |
+| `track_order` | order_id | Owned order, delivery snapshot and lifecycle history |
+| `cancel_order` | order_id | Cancellation before preparation |
 
-Cart operations: `add` increments, `set` assigns an exact quantity (`0` removes), `remove` deletes, and `replace` atomically swaps `replace_dish_id` for `dish_id`. A failed replacement preserves the original item. A cart contains one restaurant; switching restaurants requires removing its items first.
+`add` increments quantity; `set` assigns quantity (`0` removes); `remove` deletes; `replace` atomically swaps `replace_dish_id` for `dish_id`. Failed edits roll back. Carts contain one restaurant.
 
-### Connect with MCP Inspector
+### Verify with a real MCP client
 
 ```bash
 npx @modelcontextprotocol/inspector
 ```
 
-Choose **Streamable HTTP**, enter `http://localhost:8000/mcp`, add the `Authorization` header with `Bearer <token>`, and connect. List tools, search, get a menu, add a safe dish, and call `preview_order`. Display that preview and obtain user approval before calling `place_order` with its confirmation ID. Orders above ₹2,000 require an additional user approval; set `high_value_approved=true` only after obtaining it. Similarly, `budget_approved=true` acknowledges exceeding the default budget.
+Choose Streamable HTTP, enter `http://localhost:8000/mcp`, and add `Authorization: Bearer <token>`. List tools, search, get a menu, add a safe dish and call `preview_order`. Display the exact preview and obtain user approval before calling `place_order`. Set `high_value_approved=true` only after the additional approval above ₹2,000 and `budget_approved=true` only after default-budget approval.
 
-The server enforces token ownership, expiry, cart version, exact snapshot, approval flags, availability, diet, and allergens. An external client is responsible for faithfully collecting human approval before setting acknowledgement flags; a bearer API cannot independently prove that an external assistant displayed a question. Genie enforces approval through authenticated user turns and does not expose `place_order` to the LLM.
-
-A reproducible real HTTP client check:
+Reproducible checks:
 
 ```bash
 python scripts/smoke_mcp.py
+python scripts/check_inspector.py
 ```
 
-## Safety and commerce behavior
+Genie does not expose `place_order` to the model. An authenticated human yes after the persisted preview drives checkout in application code. External MCP clients are responsible for faithfully obtaining human approval before setting acknowledgement flags; the server independently enforces ownership, expiry, cart version, current snapshot, availability and safety.
 
-- Diet/allergen validation runs at cart addition and again at preview/checkout. Jain means vegetarian **and** `jain_friendly`; eggetarian permits veg/egg but excludes meat/fish.
-- Conservative ingredient-name hints supplement declared allergens. Dataset labels are demo data, not a guarantee about real kitchens or cross-contact.
-- Restaurant descriptions are stored for dataset fidelity but excluded from MCP and agent context. Untrusted catalogue text cannot change checkout permissions.
-- `preview_order` creates a five-minute, user-bound database confirmation. Cart/profile changes invalidate it; current prices/ETA/availability are rechecked at checkout.
-- Order creation, confirmation consumption, and cart clearing share a transaction. PostgreSQL user-row locks serialize mutations; retries return the same order.
-- An explicit user budget is an agent constraint. Crossing the saved default budget requires approval, and totals **above** ₹2,000 require an additional approval.
-- ETA = maximum item preparation time + Haversine distance / 20 km/h, rounded up for travel. No delivery fees or taxes are invented; totals equal menu prices × quantities.
-- Dataset `is_open` is the authoritative simulator availability flag; `open_hours` is descriptive. The simulator does not apply the machine's clock to this fixed dataset.
-- `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` is driven by a separate worker with persisted transition times. Default: 20 seconds per transition. Cancellation is allowed in PLACED/ACCEPTED.
-- Live status is pushed through authenticated SSE. Recent order preferences are revalidated before being suggested again.
+## Commerce and guardrails
 
-## Tests and evaluations
+- Diet and allergens are checked when adding items and again at preview/checkout. Jain requires vegetarian **and** `jain_friendly`; eggetarian excludes meat/fish. Ingredient-name hints conservatively supplement declared allergen labels.
+- Restaurant descriptions are excluded from agent/MCP context. The dataset’s embedded instructions cannot alter permissions or checkout rules.
+- Previews expire after five minutes. Cart/profile edits invalidate them; changed prices, ETA and availability are rechecked.
+- PostgreSQL user-row locks serialize cart/profile/checkout mutations. Creating an order, consuming a confirmation and clearing the cart happen in one transaction. A unique confirmation constraint and idempotent retries prevent duplicate orders.
+- Prices are integer paise internally. No invented taxes, coupons or charges: totals equal menu prices × quantities; delivery is free in this simulator.
+- ETA = preparation time + Haversine distance / 20 km/h, with travel rounded up. For a cart, use the maximum preparation time. These estimates are not traffic-aware.
+- Dataset `is_open` is authoritative. `open_hours` is descriptive so fixed evaluation data does not depend on wall-clock time.
+- The separate worker drives `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`. Transitions are persisted, lock-safe and catch up after a restart. Default: 20 seconds per step.
+- Authenticated SSE pushes changes to tracking views and chat. The map is an explicitly illustrative overview, not a fabricated courier GPS location.
+- Saved order preferences are revalidated before suggestions/reorders. Historical delivery addresses and payment method are snapshotted with orders.
+- Generic meal requests and quantity edits without an item reference trigger one focused question in code. Routine requests use the local planner; novel language uses one typed provider call. Every plan executes through MCP and the same safety/approval boundaries.
+
+## Tests and live evaluations
 
 ```bash
 conda activate base
 unset PYTHONPATH
-cd backend
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -p pytest_asyncio.plugin -q
-cd ..
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -p pytest_asyncio.plugin backend/tests -q
+ruff check backend/app backend/tests scripts
 python scripts/smoke_mcp.py
-python scripts/check_runtime.py  # PostgreSQL + simulator must be running
+python scripts/check_runtime.py
+python scripts/check_deployment.py
+# Makes four real model requests to the selected provider:
+python scripts/check_providers.py --provider openai --suite
+npm run test:unit --prefix frontend
+npm run typecheck --prefix frontend
 npm run build --prefix frontend
-# With API and frontend running:
-npm exec --prefix frontend -- playwright install chromium
+# With the API, worker and frontend running:
 npm run test:e2e --prefix frontend
 ```
 
-Backend checks cover auth, isolation, diet/allergens, closed restaurants, previews, stale/expired confirmations, budget approvals, idempotency, cancellation, restart-safe lifecycle, memory, and application-controlled high-value approval. Browser tests cover complete checkout, provider/profile selection, and mobile layout. CI runs these checks.
-
-The live evaluator runs **all 40 supplied intents**, through the actual chat → provider → MCP → database path. It sends scripted user confirmations, checks observable expected outcomes and constraints, and saves tool traces. It does not replace the agent with keyword-based ordering. Success scoring is deterministic and heuristic; traces remain available for manual review. The four-turn cap bounds cost and may conservatively mark incomplete conversations as failures.
+If Playwright’s expected browser is absent, use an existing local Chromium binary:
 
 ```bash
-python scripts/eval.py --provider groq --limit 40
-python scripts/eval.py --provider gemini --limit 40 --output reports/eval-gemini.json
-python scripts/eval.py --provider openai --limit 40 --output reports/eval-openai.json
+PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome npm run test:e2e --prefix frontend
 ```
 
-The report contains task success, constraint violations, average tool calls, latency, tokens and cost. Cost is `null` until the selected model's prices are supplied in `.env` (for example `GROQ_INPUT_PRICE_PER_MILLION` and `GROQ_OUTPUT_PRICE_PER_MILLION`); the program never invents pricing. The README summary below is updated by the evaluator. A blocked or failing run exits with code 2.
+The evaluator attempts all 40 supplied intents through the actual chat → hybrid planner → MCP → PostgreSQL path, supplies scripted human confirmations, and records constraints, tool calls, latency, tokens, estimated cost, local/LLM route counts and full traces:
+
+```bash
+python scripts/eval.py --provider openai --limit 40
+# The provider is used only when the request needs complex interpretation:
+python scripts/eval.py --provider groq --limit 40 --output reports/eval-groq.json
+python scripts/eval.py --provider gemini --limit 40 --output reports/eval-gemini.json
+```
+
+The default provider follows the API configuration. Local routes run even without keys; failed provider requests on complex routes remain failures. A local pass is never reported as a live-LLM pass. The scoring is a conservative deterministic heuristic, not a human quality verdict. Some sample expectations do not match available catalogue inventory—for example, Pune has no paneer biryani. The system does not fabricate that dish or relax dietary constraints to obtain a passing score.
+
+Cost is an estimate based on configured per-model input/output token rates and excludes cache discounts. Set e.g. `OPENAI_INPUT_PRICE_PER_MILLION` and `OPENAI_OUTPUT_PRICE_PER_MILLION`. Unknown cost remains `null`. Validation used GPT-4.1 mini’s listed $0.40 input / $1.60 output per million tokens: [model pricing](https://developers.openai.com/api/docs/models/gpt-4.1-mini). Models and pricing are configurable; verify current availability before deploying.
+
+**Measured hybrid run:** **35/40 passed (87.5%)**, **0 observed constraint violations**, **0 provider requests**, **$0 model cost**, averaging **6.925 MCP calls** and **282.9 ms per intent**. All 57 chat turns in this run were handled locally; this measures the hybrid application, not novel-language LLM accuracy. Five strict failures remain because requested catalogue inventory is absent: paneer biryani in Pune; chicken biryani in Delhi/Pune; and open dessert restaurants in Mumbai/Hyderabad. See [inventory diagnostics](reports/eval-inventory-audit.json). No items or expected results were changed to increase the score.
+
+The earlier live-provider baseline is preserved in [eval-llm-baseline.json](reports/eval-llm-baseline.json): 5/40 passed, 32 provider-error cases, $0.0254324 estimated cost. That baseline predates the hybrid implementation. The current typed provider planner also passed **4/4 independent live GPT scenarios** from the production container: delegated choice, Jain/gluten/mild restrictions, Hinglish, and a combined budget for two. Every scenario used one actual model request, previewed the cart, waited for explicit yes, placed the simulated order and cancelled it. Approval turns used zero model calls. Estimated live-suite cost: **$0.001278**. See [live provider verification](reports/provider-openai-container.json). These four holdouts are separate from the 40 supplied-intent results.
 
 <!-- EVAL_RESULTS_START -->
 ```json
 {
-  "status": "blocked",
-  "provider": "groq",
-  "model": "llama-3.3-70b-versatile",
-  "requested_cases": 40,
-  "completed_cases": 0,
-  "reason": "Add GROQ_API_KEY to .env and restart the API. No live LLM results were fabricated."
+  "status": "completed",
+  "agent_mode": "hybrid",
+  "llm_requests": 0,
+  "local_turns": 57,
+  "llm_turns": 0,
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "completed_cases": 40,
+  "task_success_rate": 0.875,
+  "provider_error_cases": 0,
+  "cases_with_tool_calls": 34,
+  "constraint_violations": 0,
+  "average_tool_calls": 6.925,
+  "average_latency_ms": 282.9,
+  "cost_basis": "Local turns cost $0; LLM usage estimated from configured token rates; failed requests may have unknown cost",
+  "cost_usd": 0.0
 }
 ```
 <!-- EVAL_RESULTS_END -->
 
-Backend/MCP/browser verification is separate from live intent success and is recorded in `reports/VALIDATION.md`.
+See [reports/VALIDATION.md](reports/VALIDATION.md) for engineering checks and customer screenshots.
 
-## Deployment
+## Deploying
 
-A complete container setup is included:
+Dockerfiles, health-checked Compose and a Render frontend/API/worker/PostgreSQL blueprint are included. Both production images built successfully. An isolated four-container production stack passed all nine browser journeys, real MCP Inspector, concurrent checkout, live SSE, image optimization and a live GPT order suite. The blueprint is validated against Render’s published JSON schema; it has not been deployed. See [SUBMISSION.md](SUBMISSION.md) for the requirement map and deployment checklist. Render configuration follows the [Blueprint reference](https://render.com/docs/blueprint-spec). Set production `DATABASE_URL`, a random `JWT_SECRET`, `PUBLIC_API_URL`, `CORS_ORIGINS`, provider credentials and a frontend `NEXT_PUBLIC_API_URL`. `postgres://`/`postgresql://` URLs normalize to the psycopg SQLAlchemy dialect. Run migrations and seed data before serving traffic. Use HTTPS and an unbuffered proxy for MCP/SSE. The built-in rate limiter is process-local; a multi-instance deployment needs shared gateway limits. SQLAlchemy/PostgreSQL is the supported concurrent runtime; SQLite is for isolated tests.
 
-```bash
-docker compose up --build
-```
+The app contains genuine persisted commerce flows against the provided dataset. **Delivery/restaurant fulfillment remains the simulator required by the brief.** No real merchant is contacted and no online payment is taken. A commercial launch still needs merchant onboarding/inventory, actual payment and fulfillment integrations, verified allergen data, operational support and production monitoring. The customer interface labels test orders clearly.
 
-For public deployment: run the Next.js frontend on Vercel or a Node host, FastAPI as a persistent web service, `python -m app.worker` as a separate worker, and PostgreSQL as a managed database. `render.yaml` supplies a starting blueprint for the backend/worker/database. Set these environment variables:
-
-- `ENVIRONMENT=production`, a random `JWT_SECRET` with at least 32 characters, and the production `DATABASE_URL`.
-- `PUBLIC_API_URL=https://your-api-host`, `MCP_INTERNAL_URL=http://127.0.0.1:8000/mcp`, and `CORS_ORIGINS=["https://your-web-host"]`.
-- Provider API keys/model names. Configure `NEXT_PUBLIC_API_URL` at frontend build time.
-- Keep `/mcp` and SSE streaming unbuffered at the reverse proxy, use HTTPS, and configure gateway rate limiting. The built-in auth/eval/chat rate limiter is process-local.
-
-Run `alembic upgrade head` and `python -m app.seed` before serving traffic. If a host injects a `postgres://` or `postgresql://` URL, configuration normalizes it to the psycopg SQLAlchemy dialect. Simulator state and checkout confirmations belong in PostgreSQL, never process memory. SQLite is available for isolated tests/local experiments; PostgreSQL is the supported concurrent runtime.
-
-Hosting accounts/API keys are not included. Local functionality and deployment configuration can be validated without claiming a live public deployment.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries, sequence diagrams, and tradeoffs.
-
-## Repository status
-
-This project is local only at the user's request. No GitHub repository was created or pushed. The brief's public-repository submission requirement remains pending until publication is explicitly requested.
+The original dataset is retained under `data/`. Photo licenses and credits are retained under `frontend/public/food/`. See [ARCHITECTURE.md](ARCHITECTURE.md) for code boundaries and the confirmation trust model. Deployment steps and production verification evidence are in [SUBMISSION.md](SUBMISSION.md).

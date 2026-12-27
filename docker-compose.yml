@@ -20,6 +20,12 @@ services:
       DATABASE_URL: postgresql+psycopg://twiggy:twiggy@db:5432/twiggy
       MCP_INTERNAL_URL: http://127.0.0.1:8000/mcp
     ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      start_period: 20s
+      retries: 12
     depends_on:
       db: {condition: service_healthy}
     command: ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
@@ -31,7 +37,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://twiggy:twiggy@db:5432/twiggy
     depends_on:
-      api: {condition: service_started}
+      api: {condition: service_healthy}
     command: ["python", "-m", "app.worker"]
   web:
     build:
@@ -39,6 +45,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
     ports: ["3000:3000"]
-    depends_on: [api]
+    depends_on:
+      api: {condition: service_healthy}
 volumes:
   pgdata:

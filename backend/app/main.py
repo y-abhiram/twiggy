@@ -6,13 +6,15 @@ from collections import defaultdict, deque
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from sqlalchemy import select, text
+from sqlalchemy import select, text, delete
 from sqlalchemy.exc import IntegrityError
 from .config import settings
 from .db import Base, engine, SessionLocal
-from .models import User, Order, Conversation, Confirmation
+from .models import User, Order, Conversation, Confirmation, Favourite, Restaurant, CartItem
 from .schemas import (
     Profile,
+    ReorderInput,
+    Diet,
     Signup,
     Login,
     TokenOut,
@@ -25,7 +27,7 @@ from .schemas import (
     SearchOut,
     MenuOut,
 )
-from .auth import current_user, passwords, issue_token, MCPAuthMiddleware
+from .auth import current_user, passwords, issue_token, MCPAuthMiddleware, decode_token
 from .mcp_server import mcp
 from .seed import seed
 from . import commerce as c
@@ -86,6 +88,103 @@ def provider_options():
     return {"providers": agent.providers(), "default": settings().llm_provider}
 
 
+@app.post("/api/auth/guest", response_model=TokenOut, status_code=201)
+def guest_session(profile: Profile, request: Request):
+    throttle(request, "guest", 20)
+    with SessionLocal.begin() as db:
+        user = User(profile=profile.model_dump(), name="Guest", is_eval=False)
+        db.add(user)
+        db.flush()
+        return TokenOut(token=issue_token(user))
+
+
+@app.get("/api/catalogue", response_model=SearchOut)
+def catalogue(
+    city: str = "Bengaluru",
+    diet: Diet = "nonveg",
+    allergens: list[str] = Query(default=[]),
+    query: str | None = None,
+    cuisine: str | None = None,
+    max_price: float | None = Query(default=None, ge=0),
+    min_rating: float = Query(default=0, ge=0, le=5),
+    max_eta: int | None = Query(default=None, ge=1),
+    lat: float | None = None,
+    lng: float | None = None,
+    limit: int = Query(default=30, ge=1, le=30),
+):
+    profile = Profile(city=city, diet=diet, allergens=allergens, lat=lat, lng=lng)
+    with SessionLocal() as db:
+        return c.search_profile(
+            db,
+            profile.model_dump(),
+            query=query,
+            cuisine=cuisine,
+            max_price=max_price,
+            min_rating=min_rating,
+            max_eta=max_eta,
+            limit=limit,
+        )
+
+
+@app.get("/api/catalogue/picks")
+def catalogue_picks(
+    city: str = "Bengaluru",
+    diet: Diet = "nonveg",
+    allergens: list[str] = Query(default=[]),
+    lat: float | None = None,
+    lng: float | None = None,
+):
+    profile = Profile(city=city, diet=diet, allergens=allergens, lat=lat, lng=lng).model_dump()
+    picks = []
+    with SessionLocal() as db:
+        restaurants = c.search_profile(db, profile, limit=30).restaurants
+        for restaurant in restaurants:
+            menu = c.menu_profile(db, profile, restaurant.id)
+            if menu.dishes:
+                photographed = [
+                    dish
+                    for dish in menu.dishes
+                    if any(
+                        term in dish.name.lower()
+                        for term in (
+                            "biryani",
+                            "dosa",
+                            "paneer",
+                            "idli",
+                            "gulab jamun",
+                            "noodles",
+                            "salad",
+                            "butter chicken",
+                            "dal makhani",
+                            "fish fry",
+                            "brownie",
+                            "rasmalai",
+                        )
+                    )
+                ]
+                if not photographed:
+                    continue
+                best = sorted(photographed, key=lambda dish: (-dish.rating, dish.price))[0]
+                picks.append(
+                    {**best.model_dump(), "restaurant_name": restaurant.name, "cuisine": restaurant.cuisine}
+                )
+    return {"dishes": sorted(picks, key=lambda dish: (-dish["rating"], dish["eta_minutes"]))[:8]}
+
+
+@app.get("/api/catalogue/{restaurant_id}/menu", response_model=MenuOut)
+def public_menu(
+    restaurant_id: str,
+    city: str = "Bengaluru",
+    diet: Diet = "nonveg",
+    allergens: list[str] = Query(default=[]),
+    lat: float | None = None,
+    lng: float | None = None,
+):
+    profile = Profile(city=city, diet=diet, allergens=allergens, lat=lat, lng=lng)
+    with SessionLocal() as db:
+        return c.menu_profile(db, profile.model_dump(), restaurant_id, safe_only=False)
+
+
 @app.post("/api/eval/token", response_model=TokenOut)
 def eval_token(profile: Profile, request: Request):
     if not settings().eval_enabled:
@@ -103,13 +202,28 @@ def signup(body: Signup, request: Request):
     throttle(request, "signup", 10)
     try:
         with SessionLocal.begin() as db:
-            user = User(
-                email=str(body.email).lower(),
-                name=body.name,
-                password_hash=passwords.hash(body.password),
-                profile=body.profile.model_dump(),
+            header = request.headers.get("authorization", "")
+            guest = (
+                c.user_for(db, decode_token(header[7:]), lock=True)
+                if header.lower().startswith("bearer ")
+                else None
             )
-            db.add(user)
+            if guest and guest.email is None and not guest.is_eval:
+                user = guest
+                user.email = str(body.email).lower()
+                user.name = body.name
+                user.password_hash = passwords.hash(body.password)
+                user.profile = body.profile.model_dump()
+                c.cart(db, user.id, validate=True)
+                user.cart_version += 1
+            else:
+                user = User(
+                    email=str(body.email).lower(),
+                    name=body.name,
+                    password_hash=passwords.hash(body.password),
+                    profile=body.profile.model_dump(),
+                )
+                db.add(user)
             db.flush()
             return TokenOut(token=issue_token(user))
     except IntegrityError as exc:
@@ -142,6 +256,7 @@ def get_profile(user_id: str = Depends(current_user)):
             "name": user.name,
             "email": user.email,
             "is_demo": user.is_eval,
+            "is_guest": user.email is None and not user.is_eval,
             **user.profile,
         }
 
@@ -199,6 +314,15 @@ def get_cart(user_id: str = Depends(current_user)):
 def edit_cart(body: CartChange, user_id: str = Depends(current_user)):
     with SessionLocal.begin() as db:
         return c.change_cart(db, user_id, **body.model_dump())
+
+
+@app.post("/api/cart/switch", response_model=CartOut)
+def switch_cart(body: CartChange, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        user = c.user_for(db, user_id, lock=True)
+        db.execute(delete(CartItem).where(CartItem.user_id == user_id))
+        user.cart_version += 1
+        return c.change_cart(db, user_id, body.dish_id, body.quantity, "set")
 
 
 @app.post("/api/orders/preview", response_model=PreviewOut)
@@ -368,6 +492,54 @@ async def checkout_preview(
     finally:
         with SessionLocal.begin() as db:
             db.get(Conversation, cid).busy_until = 0
+
+
+@app.get("/api/favourites")
+def favourites(user_id: str = Depends(current_user)):
+    with SessionLocal() as db:
+        return {
+            "restaurant_ids": list(
+                db.scalars(select(Favourite.restaurant_id).where(Favourite.user_id == user_id))
+            )
+        }
+
+
+@app.post("/api/favourites/{restaurant_id}")
+def save_favourite(restaurant_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        c.user_for(db, user_id, lock=True)
+        if not db.get(Restaurant, restaurant_id):
+            raise HTTPException(404, "Restaurant not found")
+        saved = db.scalar(
+            select(Favourite).where(Favourite.user_id == user_id, Favourite.restaurant_id == restaurant_id)
+        )
+        if not saved:
+            db.add(Favourite(user_id=user_id, restaurant_id=restaurant_id))
+    return {"saved": True}
+
+
+@app.delete("/api/favourites/{restaurant_id}")
+def remove_favourite(restaurant_id: str, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        db.execute(
+            delete(Favourite).where(Favourite.user_id == user_id, Favourite.restaurant_id == restaurant_id)
+        )
+    return {"saved": False}
+
+
+@app.post("/api/orders/{order_id}/reorder", response_model=CartOut)
+def reorder(order_id: str, body: ReorderInput, user_id: str = Depends(current_user)):
+    with SessionLocal.begin() as db:
+        user = c.user_for(db, user_id, lock=True)
+        previous = c.track(db, user_id, order_id)
+        if c.cart(db, user_id).items and not body.replace_cart:
+            raise c.CommerceError("CART_NOT_EMPTY", "Your cart has items. Replace them to reorder this meal.")
+        if body.replace_cart:
+            db.execute(delete(CartItem).where(CartItem.user_id == user_id))
+            user.cart_version += 1
+        for item in previous.cart.items:
+            c.change_cart(db, user_id, item.dish_id, item.quantity, "set")
+        return c.cart(db, user_id)
 
 
 # Mount last: SDK serves exactly /mcp; commerce routes keep their normal paths.

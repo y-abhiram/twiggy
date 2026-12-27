@@ -1,0 +1,98 @@
+[
+  {
+    "file": "biryani.jpg",
+    "source": "https://www.pexels.com/photo/12737656/",
+    "download": "https://images.pexels.com/photos/12737656/pexels-photo-12737656.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 224602
+  },
+  {
+    "file": "curry.jpg",
+    "source": "https://www.pexels.com/photo/delicious-indian-curry-with-fresh-garnishes-36009039/",
+    "download": "https://images.pexels.com/photos/36009039/pexels-photo-36009039.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 83355
+  },
+  {
+    "file": "paneer.jpg",
+    "source": "https://www.pexels.com/photo/delicious-paneer-tikka-in-rich-tomato-gravy-28674541/",
+    "download": "https://images.pexels.com/photos/28674541/pexels-photo-28674541.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 42722
+  },
+  {
+    "file": "idli.jpg",
+    "source": "https://www.pexels.com/photo/traditional-south-indian-idli-with-sambar-and-chutney-31199041/",
+    "download": "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 162009
+  },
+  {
+    "file": "chaat.jpg",
+    "source": "https://www.pexels.com/photo/a-close-up-shot-of-panipuri-on-a-plate-13063312/",
+    "download": "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 122765
+  },
+  {
+    "file": "dessert.jpg",
+    "source": "https://www.pexels.com/photo/gulab-jamun-on-white-ceramic-bowl-7449105/",
+    "download": "https://images.pexels.com/photos/7449105/pexels-photo-7449105.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 223935
+  },
+  {
+    "file": "salad.jpg",
+    "source": "https://www.pexels.com/photo/1640777/",
+    "download": "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 146766
+  },
+  {
+    "file": "noodles.jpg",
+    "source": "https://www.pexels.com/photo/2347311/",
+    "download": "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 142744
+  },
+  {
+    "file": "seafood.jpg",
+    "source": "https://www.pexels.com/photo/725991/",
+    "download": "https://images.pexels.com/photos/725991/pexels-photo-725991.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 128824
+  },
+  {
+    "file": "brownie.jpg",
+    "source": "https://www.pexels.com/photo/3026804/",
+    "download": "https://images.pexels.com/photos/3026804/pexels-photo-3026804.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 96190
+  },
+  {
+    "file": "thali.jpg",
+    "source": "https://www.pexels.com/photo/958545/",
+    "download": "https://images.pexels.com/photos/958545/pexels-photo-958545.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "bytes": 115262
+  },
+  {
+    "file": "dosa.jpg",
+    "source": "https://www.pexels.com/photo/food-on-plate-with-bowls-of-sauces-20422129/",
+    "download": "https://images.pexels.com/photos/20422129/pexels-photo-20422129.jpeg",
+    "license": "https://www.pexels.com/license/",
+    "photographer": "Jack Baghel"
+  },
+  {
+    "file": "dal.jpg",
+    "source": "https://www.pexels.com/photo/dal-makhani-on-a-white-bowl-12737916/",
+    "download": "https://images.pexels.com/photos/12737916/pexels-photo-12737916.jpeg",
+    "license": "https://www.pexels.com/license/"
+  },
+  {
+    "file": "rasmalai.jpg",
+    "source": "https://www.pexels.com/de-de/foto/traditionelles-indisches-rasmalai-dessert-in-london-39973385/",
+    "download": "https://images.pexels.com/photos/39973385/pexels-photo-39973385.jpeg",
+    "license": "https://www.pexels.com/license/"
+  }
+]

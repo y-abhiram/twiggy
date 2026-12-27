@@ -1,0 +1,50 @@
+{
+  "source": "unchanged data/restaurants.json and data/dishes.json",
+  "diagnostics": [
+    {
+      "id": 5,
+      "request": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "open_city_inventory_matches": 0,
+      "safe_matches_within_requested_limits": 0,
+      "strict_evaluation_success": false,
+      "note": "No source inventory changed; strict failure remains in the denominator."
+    },
+    {
+      "id": 15,
+      "request": "chicken biryani for two",
+      "city": "Delhi",
+      "open_city_inventory_matches": 0,
+      "safe_matches_within_requested_limits": 0,
+      "strict_evaluation_success": false,
+      "note": "No source inventory changed; strict failure remains in the denominator."
+    },
+    {
+      "id": 20,
+      "request": "a dessert under 150",
+      "city": "Mumbai",
+      "open_city_inventory_matches": 0,
+      "safe_matches_within_requested_limits": 0,
+      "strict_evaluation_success": false,
+      "note": "No source inventory changed; strict failure remains in the denominator."
+    },
+    {
+      "id": 29,
+      "request": "chicken biryani for two",
+      "city": "Pune",
+      "open_city_inventory_matches": 0,
+      "safe_matches_within_requested_limits": 0,
+      "strict_evaluation_success": false,
+      "note": "No source inventory changed; strict failure remains in the denominator."
+    },
+    {
+      "id": 34,
+      "request": "a dessert under 150",
+      "city": "Hyderabad",
+      "open_city_inventory_matches": 0,
+      "safe_matches_within_requested_limits": 0,
+      "strict_evaluation_success": false,
+      "note": "No source inventory changed; strict failure remains in the denominator."
+    }
+  ]
+}

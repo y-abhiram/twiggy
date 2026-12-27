@@ -1,0 +1,121 @@
+{
+  "checked_at": "2026-12-27T09:19:04.792847+00:00",
+  "base_url": "http://localhost:8000",
+  "any_provider_working": true,
+  "results": [
+    {
+      "provider": "groq",
+      "model": "llama-3.3-70b-versatile",
+      "success": false,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": false,
+        "explicit_budget": false,
+        "diet": false,
+        "allergen": false,
+        "waited_for_approval": true
+      },
+      "errors": [
+        {
+          "code": "PROVIDER_UNAVAILABLE",
+          "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus."
+        }
+      ],
+      "usage": {
+        "conversation_id": "684cca25-50ec-41ba-bec8-879999403344",
+        "tool_calls": 0,
+        "latency_ms": 699,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": null,
+        "provider": "groq",
+        "route": "llm",
+        "llm_requests": 1
+      },
+      "assistant": "",
+      "tools": []
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "success": false,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": false,
+        "explicit_budget": false,
+        "diet": false,
+        "allergen": false,
+        "waited_for_approval": true
+      },
+      "errors": [
+        {
+          "code": "PROVIDER_UNAVAILABLE",
+          "message": "This assistant provider is unavailable right now. Please choose another provider or browse the menus."
+        }
+      ],
+      "usage": {
+        "conversation_id": "44549404-0b3c-44d2-aebc-e0f32962360e",
+        "tool_calls": 0,
+        "latency_ms": 775,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": null,
+        "provider": "gemini",
+        "route": "llm",
+        "llm_requests": 1
+      },
+      "assistant": "",
+      "tools": []
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "success": true,
+      "checks": {
+        "real_provider_request": true,
+        "mcp_cart_preview": true,
+        "explicit_budget": true,
+        "diet": true,
+        "allergen": true,
+        "waited_for_approval": true
+      },
+      "errors": [],
+      "usage": {
+        "conversation_id": "14e06f04-d433-407a-854c-2a06d86cabfe",
+        "tool_calls": 22,
+        "latency_ms": 3850,
+        "input_tokens": 704,
+        "output_tokens": 18,
+        "cost_usd": 0.0003104,
+        "provider": "openai",
+        "route": "llm",
+        "llm_requests": 1
+      },
+      "assistant": "Your cart is ready: ₹343, approximately 50 minutes. Review the preview and reply “yes” to confirm.",
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order"
+      ]
+    }
+  ]
+}

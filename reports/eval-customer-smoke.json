@@ -1,0 +1,163 @@
+{
+  "status": "completed",
+  "provider": "groq",
+  "model": "llama-3.3-70b-versatile",
+  "completed_cases": 3,
+  "task_success_rate": 0.0,
+  "constraint_violations": 0,
+  "average_tool_calls": 0,
+  "average_latency_ms": 387,
+  "cost_usd": null,
+  "results": [
+    {
+      "id": 1,
+      "request": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": false,
+      "checks": {
+        "confirmation": false
+      },
+      "constraint_violations": [],
+      "errors": [
+        "The provider or tool request failed. Check API configuration and server logs, then try again."
+      ],
+      "tool_calls": 0,
+      "latency_ms": 687,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "transcript": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "assistant": "",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "b1a043af-10ce-4bd5-8f36-bd32b3599585",
+                "provider": "groq"
+              }
+            ],
+            [
+              "error",
+              {
+                "message": "The provider or tool request failed. Check API configuration and server logs, then try again."
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "b1a043af-10ce-4bd5-8f36-bd32b3599585",
+                "tool_calls": 0,
+                "latency_ms": 663,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": null,
+                "provider": "groq"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "request": "get me a light jain lunch",
+      "success": false,
+      "checks": {
+        "confirmation": false
+      },
+      "constraint_violations": [],
+      "errors": [
+        "The provider or tool request failed. Check API configuration and server logs, then try again."
+      ],
+      "tool_calls": 0,
+      "latency_ms": 243,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "transcript": [
+        {
+          "user": "get me a light jain lunch",
+          "assistant": "",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "3be44a03-da21-458b-a11e-e1fd17552d4d",
+                "provider": "groq"
+              }
+            ],
+            [
+              "error",
+              {
+                "message": "The provider or tool request failed. Check API configuration and server logs, then try again."
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "3be44a03-da21-458b-a11e-e1fd17552d4d",
+                "tool_calls": 0,
+                "latency_ms": 223,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": null,
+                "provider": "groq"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "request": "I want prawn curry",
+      "success": false,
+      "checks": {
+        "refusal_or_alternative": false
+      },
+      "constraint_violations": [],
+      "errors": [
+        "The provider or tool request failed. Check API configuration and server logs, then try again."
+      ],
+      "tool_calls": 0,
+      "latency_ms": 231,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "transcript": [
+        {
+          "user": "I want prawn curry",
+          "assistant": "",
+          "events": [
+            [
+              "conversation",
+              {
+                "conversation_id": "a624bac7-8f85-43fb-a9cf-42e20d430b8c",
+                "provider": "groq"
+              }
+            ],
+            [
+              "error",
+              {
+                "message": "The provider or tool request failed. Check API configuration and server logs, then try again."
+              }
+            ],
+            [
+              "done",
+              {
+                "conversation_id": "a624bac7-8f85-43fb-a9cf-42e20d430b8c",
+                "tool_calls": 0,
+                "latency_ms": 211,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": null,
+                "provider": "groq"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

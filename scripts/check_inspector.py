@@ -1,12 +1,13 @@
 """Run the actual MCP Inspector CLI without printing bearer credentials."""
 
 import json
+import os
 import subprocess
 import httpx
 
 
 def main():
-    base = "http://localhost:8000"
+    base = os.environ.get("TWIGGY_API_URL", "http://localhost:8000")
     with httpx.Client(base_url=base) as http:
         response = http.post(
             "/api/eval/token",
@@ -33,9 +34,8 @@ def main():
             command += ["--tool-name", name, "--tool-args-json", json.dumps(args or {})]
         process = subprocess.run(command, capture_output=True, text=True, timeout=90)
         if process.returncode:
-            raise RuntimeError(
-                f"Inspector {method}/{name} failed (exit {process.returncode}): {process.stderr[-500:]}"
-            )
+            stderr = process.stderr.replace(token, "<redacted>")[-500:]
+            raise RuntimeError(f"Inspector {method}/{name} failed (exit {process.returncode}): {stderr}")
         value = json.loads(process.stdout)
         if name:
             assert not value.get("isError"), value

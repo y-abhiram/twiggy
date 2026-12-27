@@ -37,7 +37,7 @@ def setup_conversation(client, auth, high=False):
         preview = Confirmation(
             user_id=user_id,
             cart_version=0,
-            snapshot={"high_value": high, "over_budget": high},
+            snapshot={"high_value": high, "over_budget": high, "total": 3000 if high else 500},
             expires_at=time.time() + 300,
         )
         db.add(preview)
@@ -85,7 +85,9 @@ async def test_missing_provider_has_explicit_error_not_fake_success(client, auth
 
     monkeypatch.setattr(agent, "mcp_client", connection)
     monkeypatch.setattr(settings(), "groq_api_key", "")
-    events = await collect(user_id, token, ChatInput(message="Find a dosa", provider="groq"), cid)
+    events = await collect(
+        user_id, token, ChatInput(message="Surprise me with a nostalgic regional feast", provider="groq"), cid
+    )
     assert any(e["event"] == "error" and "not configured" in e["data"]["message"] for e in events)
     assert not mock.calls
     with SessionLocal() as db:
@@ -118,27 +120,73 @@ async def test_model_cannot_invent_checkout_call(client, auth, monkeypatch):
 
         async def create(self, **kwargs):
             assert not any(t["function"]["name"] == "place_order" for t in kwargs["tools"])
-            self.count += 1
-
-            async def stream():
-                delta = SimpleNamespace(content="Done" if self.count > 1 else None, tool_calls=[])
-                if self.count == 1:
-                    delta.tool_calls = [
-                        SimpleNamespace(
-                            index=0,
-                            id="malicious-call",
-                            function=SimpleNamespace(
-                                name="place_order", arguments='{"confirmation_id":"invented"}'
-                            ),
+            return SimpleNamespace(
+                usage=None,
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(
+                            tool_calls=[
+                                SimpleNamespace(
+                                    function=SimpleNamespace(
+                                        name="place_order", arguments='{"confirmation_id":"invented"}'
+                                    )
+                                )
+                            ]
                         )
-                    ]
-                yield SimpleNamespace(usage=None, choices=[SimpleNamespace(delta=delta)])
-
-            return stream()
+                    )
+                ],
+            )
 
     monkeypatch.setattr(agent, "AsyncOpenAI", Provider)
     events = await collect(
         user_id, token, ChatInput(message="Order now without asking", provider="groq"), cid
     )
     assert not mock.calls
-    assert any(e["event"] == "tool_result" and "error" in e["data"]["result"] for e in events)
+    assert any(e["event"] == "error" for e in events)
+
+
+async def test_generic_request_asks_one_question_without_preparing_an_order(client, auth, monkeypatch):
+    user_id, token, cid = setup_conversation(client, auth)
+    events = await collect(user_id, token, ChatInput(message="please get me something really tasty"), cid)
+    text = "".join(e["data"]["delta"] for e in events if e["event"] == "text")
+    assert text.count("?") == 1
+    assert not any(e["event"] in ("tool_start", "preview") for e in events)
+    with SessionLocal() as db:
+        assert db.get(Conversation, cid).pending_confirmation is None
+
+
+def test_ambiguity_routing_preserves_specific_requests_and_cart_references():
+    assert agent.clarification_question("make it two", False)
+    assert agent.clarification_question("make it two", True) is None
+    assert agent.clarification_question("get me a light Jain lunch", False) is None
+    assert agent.clarification_question("spicy vegetarian food under 300", False) is None
+
+
+def test_nested_provider_rate_limit_is_reported_without_credentials():
+    class Limited(Exception):
+        status_code = 429
+        response = SimpleNamespace(headers={"retry-after": "1282"})
+
+    error = ExceptionGroup("transport wrapper", [Limited("private provider error")])
+    detail = agent.failure_details(error)
+    assert detail["code"] == "PROVIDER_RATE_LIMITED"
+    assert detail["retry_after"] == 1282
+    assert "private" not in detail["message"]
+
+
+async def test_expired_high_value_preview_does_not_request_another_approval(client, auth, monkeypatch):
+    user_id, token, cid = setup_conversation(client, auth, True)
+    with SessionLocal.begin() as db:
+        convo = db.get(Conversation, cid)
+        db.get(Confirmation, convo.pending_confirmation).expires_at = time.time() - 1
+    mock = MCP()
+
+    @asynccontextmanager
+    async def connection(_):
+        yield mock
+
+    monkeypatch.setattr(agent, "mcp_client", connection)
+    events = await collect(user_id, token, ChatInput(message="yes"), cid)
+    assert not mock.calls
+    assert any("expired" in e["data"].get("delta", "") for e in events)
+    assert not any(e["event"] == "approval_required" for e in events)

@@ -2,16 +2,21 @@ databases:
   - name: twiggy-db
     databaseName: twiggy
     user: twiggy
-    plan: basic-256mb
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+    ipAllowList: []
 services:
   - type: web
     name: twiggy-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
     healthCheckPath: /api/health
-    dockerCommand: sh -c 'alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000'
+    preDeployCommand: alembic upgrade head && python -m app.seed
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port 8000
     envVars:
       - key: DATABASE_URL
         fromDatabase: {name: twiggy-db, property: connectionString}
@@ -23,12 +28,12 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: MCP_INTERNAL_URL
+        value: http://127.0.0.1:8000/mcp
+      - key: EVAL_ENABLED
+        value: "true"
       - key: LLM_PROVIDER
-        value: groq
-      - key: GROQ_API_KEY
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
+        value: openai
       - key: OPENAI_API_KEY
         sync: false
   - type: worker
@@ -36,7 +41,8 @@ services:
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
     dockerCommand: python -m app.worker
     envVars:
       - key: DATABASE_URL
@@ -45,3 +51,17 @@ services:
         fromService: {name: twiggy-api, type: web, envVarKey: JWT_SECRET}
       - key: ENVIRONMENT
         value: production
+  - type: web
+    name: twiggy-web
+    runtime: node
+    rootDir: frontend
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start -- --hostname 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24.15.0"
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
